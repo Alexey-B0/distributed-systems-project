@@ -22,15 +22,4 @@ public class Item {
     public double getPrice() {
         return price;
     }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (obj == this) {
-            return true;
-        }
-        if (!(obj instanceof Item item)) {
-            return false;
-        }
-        return item.id == id && item.name.equals(name) && item.price == price;
-    }
 }
