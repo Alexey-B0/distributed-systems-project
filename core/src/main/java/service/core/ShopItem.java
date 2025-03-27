@@ -1,0 +1,36 @@
+package service.core;
+
+public class ShopItem {
+    private final Item item;
+    private final int shopId;
+    private final int quantity;
+
+    public ShopItem(Item item, int shopId, int quantity) {
+        this.item = item;
+        this.shopId = shopId;
+        this.quantity = quantity;
+    }
+
+    public Item getItem() {
+        return item;
+    }
+
+    public int getShopId() {
+        return shopId;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof ShopItem shopItem)) {
+            return false;
+        }
+        return shopItem.item.equals(item) && shopItem.shopId == shopId;
+    }
+}
