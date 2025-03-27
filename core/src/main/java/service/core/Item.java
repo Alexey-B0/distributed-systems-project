@@ -31,6 +31,6 @@ public class Item {
         if (!(obj instanceof Item item)) {
             return false;
         }
-        return item.id == id;
+        return item.id == id && item.name.equals(name) && item.price == price;
     }
 }
