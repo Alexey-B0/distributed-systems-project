@@ -1,9 +1,9 @@
 import Item from './Item';
 
-interface shopItem {
+interface ShopItem {
   item: Item;
   shopId: number;
   quantity: number;
 }
 
-export default shopItem;
+export default ShopItem;

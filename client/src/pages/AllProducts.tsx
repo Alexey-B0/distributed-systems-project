@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import ShopItem from '../interfaces/ShopItem';
 import BrokerService from '../api/BrokerService';
+import {Box, Grid} from '@mui/material';
+import ItemContainer from '../components/ItemContainer';
 
 const AllProducts = () => {
   const [shopItems, setShopItems] = useState<ShopItem[]>([]);
@@ -16,13 +18,17 @@ const AllProducts = () => {
     <>
       <Navbar />
       <h1>Products Page</h1>
-      <ul>
-        {shopItems.map((item) => (
-          <li key={item.shopId}>
-            {item.item.name} - {item.quantity} in stock
-          </li>
-        ))}
-      </ul>
+      <Box sx={{ flexgrow: 1 }}>
+        <Grid
+          container
+          spacing={{ xs: 2, md: 3 }}
+          columns={{ xs: 4, sm: 8, md: 12 }}
+        >
+          {shopItems.map((item, index) => (
+            <ItemContainer key={index} shopItem={item}/>
+          ))}
+        </Grid>
+      </Box>
     </>
   );
 };

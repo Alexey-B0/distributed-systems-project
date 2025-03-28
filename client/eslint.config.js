@@ -35,6 +35,9 @@ export default tseslint.config(
         {
           endOfLine: 'crlf',
           semi: true, // Enforce semicolons
+        },
+        'warn',
+        {
           singleQuote: true,
           trailingComma: 'es5',
         },
