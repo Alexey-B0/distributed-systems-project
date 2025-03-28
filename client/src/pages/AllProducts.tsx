@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import ShopItem from '../interfaces/ShopItem';
-import BrokerService from '../api/brokerService';
+import BrokerService from '../api/BrokerService';
 
 const AllProducts = () => {
   const [shopItems, setShopItems] = useState<ShopItem[]>([]);
