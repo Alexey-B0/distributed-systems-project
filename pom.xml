@@ -9,7 +9,6 @@
     <modules>
         <module>core</module>
         <module>broker</module>
-        <module>client</module>
         <module>shop1</module>
     </modules>
 </project>
