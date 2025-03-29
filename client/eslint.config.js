@@ -31,17 +31,16 @@ export default tseslint.config(
         { allowConstantExport: true },
       ],
       'prettier/prettier': [
-        'error',
-        {
-          endOfLine: 'crlf',
-          semi: true, // Enforce semicolons
-        },
         'warn',
         {
           singleQuote: true,
           trailingComma: 'es5',
+          endOfLine: 'crlf',
+          semi: true,
         },
       ],
+      semi: ['error', 'always'],
+      'linebreak-style': ['error', 'windows'],
     },
   }
 );
