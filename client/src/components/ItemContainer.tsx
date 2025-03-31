@@ -8,6 +8,7 @@ import {
   List,
   ListItem,
   ListItemText,
+  Button,
 } from '@mui/material';
 import ShopItem from '../interfaces/ShopItem';
 import { ExpandMore } from '@mui/icons-material';
@@ -46,9 +47,15 @@ const ItemContainer = ({
           aria-controls="p1-content"
           id="p1-header"
         >
-          <Typography component="span">
-            {shopItem.item.name} in stock: {shopItem.quantity}
-          </Typography>
+          <Typography component="span">{shopItem.item.name} </Typography>
+          <Button
+            sx={{ marginLeft: 'auto' }}
+            variant="outlined"
+            color="primary"
+            onClick={(e) => e.stopPropagation()}
+          >
+            Press me
+          </Button>
         </AccordionSummary>
         <AccordionDetails>
           {loading ? (
@@ -56,7 +63,19 @@ const ItemContainer = ({
           ) : SpecifiedItems ? (
             <List>
               {SpecifiedItems.map((item, index) => (
-                <ListItem key={index}>
+                <ListItem
+                  key={index}
+                  secondaryAction={
+                    <Button
+                      size="small"
+                      endIcon
+                      variant="outlined"
+                      color="primary"
+                    >
+                      Press me
+                    </Button>
+                  }
+                >
                   <ListItemText
                     primary={item.item.name}
                     secondary={`Price: $${item.item.price} | Stock: ${item.quantity} | shop: ${item.shopId}`}
