@@ -1,9 +1,9 @@
 package service.core;
 
 public class ShopItem {
-    private final Item item;
-    private final int shopId;
-    private final int quantity;
+    private Item item;
+    private int shopId;
+    private int quantity;
 
     public ShopItem(Item item, int shopId, int quantity) {
         this.item = item;
@@ -33,4 +33,6 @@ public class ShopItem {
         }
         return shopItem.item.equals(item) && shopItem.shopId == shopId;
     }
+
+    public ShopItem() {}
 }

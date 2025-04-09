@@ -1,9 +1,9 @@
 package service.core;
 
 public class Item {
-    private final int id;
-    private final String name;
-    private final double price;
+    private int id;
+    private String name;
+    private double price;
 
     public Item(int id, String name, double price) {
         this.id = id;
@@ -22,4 +22,6 @@ public class Item {
     public double getPrice() {
         return price;
     }
+
+    public Item() {}
 }

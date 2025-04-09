@@ -1,0 +1,20 @@
+version: "3.9"
+services:
+  postgres:
+    image: "postgres"
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres 
+      POSTGRES_DB: shop1
+    volumes:
+      - ./databaseinit.sql:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgres/data/
+  adminer:
+    image: dockette/adminer
+    ports:
+      - 8070:80  
+
+volumes:
+  postgres_data:
