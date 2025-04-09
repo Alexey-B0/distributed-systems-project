@@ -9,7 +9,6 @@ services:
       POSTGRES_USER: postgres 
       POSTGRES_DB: shop1
     volumes:
-      - ./databaseinit.sql:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgres/data/
   adminer:
     image: dockette/adminer
