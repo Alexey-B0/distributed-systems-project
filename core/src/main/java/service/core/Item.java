@@ -23,5 +23,22 @@ public class Item {
         return price;
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof Item item)) {
+            return false;
+        }
+        return item.id == this.id && item.name.equals(this.name) && item.price == this.price;
+    }
+
+    @Override
+    public String toString() {
+        return "Item{id=" + id + ", name='" + name + "', price=" + price + "}";
+    }
+
+
     public Item() {}
 }

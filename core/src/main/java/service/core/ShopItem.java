@@ -31,8 +31,14 @@ public class ShopItem {
         if (!(obj instanceof ShopItem shopItem)) {
             return false;
         }
-        return shopItem.item.equals(item) && shopItem.shopId == shopId;
+        return shopItem.item.equals(item) && shopItem.shopId == shopId && shopItem.quantity == quantity;
     }
+
+    @Override
+    public String toString() {
+        return "ShopItem{item=" + item + ", shopId=" + shopId + ", quantity=" + quantity + "}";
+    }
+
 
     public ShopItem() {}
 }

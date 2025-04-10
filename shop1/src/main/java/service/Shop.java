@@ -17,9 +17,8 @@ public class Shop {
 
     private final ShopItemRepository shopItemRepository;
 
-    private Map<Integer, ShopItem> reservationMap = new HashMap<>();
+    private List<ShopItem> reservationList = new ArrayList<>();
     private int shopID = 22;
-    private static int reservationIDCounter = 1000;
 
     public Shop(ShopItemRepository shopItemRepository) {
         this.shopItemRepository = shopItemRepository;
@@ -54,42 +53,52 @@ public class Shop {
         return null;
     }
 
-    public ShopItem purchaseItem(int reservationID) {
-        ShopItem purchasedItem = reservationMap.remove(reservationID);
+    public ShopItem purchaseItem(ShopItem itemToPurchase) {
+        int reservationIndex = reservationList.indexOf(itemToPurchase);
+        if (reservationIndex == -1) return null;
+        ShopItem purchasedItem = reservationList.remove(reservationIndex);
+        System.out.println("purchased: " + purchasedItem.toString());
         return purchasedItem;
     }
 
-    public int reserveItem(ShopItem shopItem) {
-        int itemId = shopItem.getItem().getId();
-        int reserveQuantity = shopItem.getQuantity();
+    public boolean reserveItem(ShopItem itemToReserve) {
+        int itemId = itemToReserve.getItem().getId();
+        int reserveQuantity = itemToReserve.getQuantity();
 
         ShopItem itemStock = getItem(itemId);
         if (itemStock != null) {
             int newQuantity = itemStock.getQuantity() - reserveQuantity;
             if (newQuantity >= 0) {
                 ShopItem remainingStock = new ShopItem(itemStock.getItem(), itemStock.getShopId(), newQuantity);
-                int reservationID = reservationIDCounter++;
                 addItem(remainingStock);
-                reservationMap.put(reservationID, shopItem);
-                return reservationID;
+                reservationList.add(itemToReserve);
+                
+                System.out.println("reserved: " + itemToReserve.toString());
+
+                System.out.println(reservationList);
+                return true;
             }
-            return -1;
+            return false;
         }
-        return -1;
+        return false;
     }
 
-    public void unreserveItem(int reservationID) {
-        ShopItem reservedItem = reservationMap.remove(reservationID);
-        if (reservedItem == null) {
-            return;
+    public boolean unreserveItem(ShopItem itemToUnreseve) {
+        if (!reservationList.contains(itemToUnreseve)) {
+            return false;
         }
-        ShopItem currentItemStock = getItem(reservedItem.getItem().getId());
+        ShopItem currentItemStock = getItem(itemToUnreseve.getItem().getId());
         if (currentItemStock != null) {
             ShopItem newItemStock = new ShopItem(currentItemStock.getItem(), 
             currentItemStock.getShopId(), 
-            currentItemStock.getQuantity() + reservedItem.getQuantity());
+            currentItemStock.getQuantity() + itemToUnreseve.getQuantity());
             addItem(newItemStock);
+            reservationList.remove(itemToUnreseve);
+            
+            System.out.println("unreserved: " + itemToUnreseve.toString());
+            return true;
         }
+        return false;
     }
 
     private void addItem(ShopItem shopItem) {
