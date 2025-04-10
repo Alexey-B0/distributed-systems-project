@@ -1,7 +1,7 @@
 import './App.css';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
-import AllProducts from './pages/allProducts';
+import AllProducts from './pages/AllProducts';
 
 function App() {
   return (
