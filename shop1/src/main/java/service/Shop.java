@@ -57,7 +57,6 @@ public class Shop {
         int reservationIndex = reservationList.indexOf(itemToPurchase);
         if (reservationIndex == -1) return null;
         ShopItem purchasedItem = reservationList.remove(reservationIndex);
-        System.out.println("purchased: " + purchasedItem.toString());
         return purchasedItem;
     }
 
@@ -72,10 +71,6 @@ public class Shop {
                 ShopItem remainingStock = new ShopItem(itemStock.getItem(), itemStock.getShopId(), newQuantity);
                 addItem(remainingStock);
                 reservationList.add(itemToReserve);
-                
-                System.out.println("reserved: " + itemToReserve.toString());
-
-                System.out.println(reservationList);
                 return true;
             }
             return false;
@@ -94,8 +89,6 @@ public class Shop {
             currentItemStock.getQuantity() + itemToUnreseve.getQuantity());
             addItem(newItemStock);
             reservationList.remove(itemToUnreseve);
-            
-            System.out.println("unreserved: " + itemToUnreseve.toString());
             return true;
         }
         return false;

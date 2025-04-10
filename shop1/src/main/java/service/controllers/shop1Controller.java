@@ -51,8 +51,8 @@ public class shop1Controller {
     }
 
     @PostMapping("/purchaseItem")
-    public ResponseEntity<ShopItem> purchaseItem(@RequestHeader(name="ReservationID") int reservationID) {
-        ShopItem purchasedItem = shop1.purchaseItem(reservationID);
+    public ResponseEntity<ShopItem> purchaseItem(@RequestBody ShopItem itemToPurchase) {
+        ShopItem purchasedItem = shop1.purchaseItem(itemToPurchase);
         if (purchasedItem != null) {
             return ResponseEntity
                 .status(HttpStatus.OK)
@@ -64,12 +64,11 @@ public class shop1Controller {
     }
 
     @PostMapping("/reserveItem")
-    public ResponseEntity reserveItem(@RequestBody ShopItem item) {
-        int reservationID = shop1.reserveItem(item);
-        if (reservationID != -1) {
+    public ResponseEntity<Void> reserveItem(@RequestBody ShopItem itemToReserve) {
+        boolean isReserved = shop1.reserveItem(itemToReserve);
+        if (isReserved) {
             return ResponseEntity
                 .status(HttpStatus.OK)
-                .header("ReservationID", String.valueOf(reservationID))
                 .build();
         }
         return ResponseEntity
@@ -78,13 +77,17 @@ public class shop1Controller {
     }
 
     @PostMapping("/unreserveItem")
-    public ResponseEntity unreserveItem(@RequestHeader(name="ReservationID") int reservationID) {
-        shop1.unreserveItem(reservationID);
+    public ResponseEntity<Void> unreserveItem(@RequestBody ShopItem itemToUnreserve) {
+        boolean isUnreserved = shop1.unreserveItem(itemToUnreserve);
+        if (isUnreserved) {
+            return ResponseEntity
+                .status(HttpStatus.OK)
+                .build();
+        }
         return ResponseEntity
-            .status(HttpStatus.OK)
+            .status(HttpStatus.BAD_REQUEST)
             .build();
     }
-
 
     private String getHost() {
         try {
