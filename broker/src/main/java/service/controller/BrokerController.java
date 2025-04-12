@@ -27,7 +27,7 @@ public class BrokerController {
     RestTemplate restTemplate = new RestTemplate();
 
     private final Map<Integer, String> SHOP_SERVICES = Map.of(
-            1, "http://localhost:8081"
+            1, "http://localhost:8081/shop"
     );
 
     @GetMapping("/getAll")
