@@ -5,11 +5,16 @@ import {
   Typography,
   Stack,
   Button,
+  Badge,
 } from '@mui/material';
 import ShopIcon from '@mui/icons-material/Shop';
-import { Link } from 'react-router-dom';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../hooks/useCart';
 
 export const Navbar = () => {
+  const { items } = useCart();
+  const navigate = useNavigate();
   return (
     <AppBar position="static">
       <Toolbar>
@@ -36,6 +41,11 @@ export const Navbar = () => {
           <Button component={Link} to="/signin" color="inherit">
             Sign In
           </Button>
+          <IconButton color="inherit" onClick={() => navigate('/cart')}>
+            <Badge badgeContent={items.length} color="secondary">
+              <ShoppingCartIcon />
+            </Badge>
+          </IconButton>
         </Stack>
       </Toolbar>
     </AppBar>

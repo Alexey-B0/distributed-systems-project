@@ -14,6 +14,7 @@ import ShopItem from '../interfaces/ShopItem';
 import { ExpandMore } from '@mui/icons-material';
 import { SyntheticEvent, useEffect, useState } from 'react';
 import BrokerService from '../api/BrokerService';
+import { useCart } from '../hooks/useCart';
 
 const ItemContainer = ({
   shopItem,
@@ -21,10 +22,29 @@ const ItemContainer = ({
   expanded,
   handleChange,
 }: ItemContainerProps) => {
-  const [SpecifiedItems, setSpecifiedItems] = useState<ShopItem[] | undefined>(
-    undefined
-  );
+  const [specifiedItems, setSpecifiedItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const { addToCart } = useCart();
+
+  const addCheapest = async (e: SyntheticEvent) => {
+    e.stopPropagation();
+    if (shopItem?.item.id) {
+      try {
+        const res = await BrokerService.getItem(shopItem.item.id);
+        const items = res.data;
+
+        if (items.length > 0) {
+          const cheapestItem = items.reduce(
+            (lowest: ShopItem, current: ShopItem) =>
+              current.item.price < lowest.item.price ? current : lowest
+          );
+          addToCart(cheapestItem);
+        }
+      } catch (err) {
+        console.error('Failed to fetch item list:', err);
+      }
+    }
+  };
 
   useEffect(() => {
     if (expanded === id && shopItem?.item.id) {
@@ -46,23 +66,24 @@ const ItemContainer = ({
           aria-label="Expand"
           aria-controls="p1-content"
           id="p1-header"
+          component="div"
         >
           <Typography component="span">{shopItem.item.name} </Typography>
           <Button
             sx={{ marginLeft: 'auto' }}
             variant="outlined"
             color="primary"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => addCheapest(e)}
           >
-            Press me
+            Add to Cart
           </Button>
         </AccordionSummary>
         <AccordionDetails>
           {loading ? (
             <CircularProgress size={24} />
-          ) : SpecifiedItems ? (
+          ) : specifiedItems.length > 0 ? (
             <List>
-              {SpecifiedItems.map((item, index) => (
+              {specifiedItems.map((item, index) => (
                 <ListItem
                   key={index}
                   secondaryAction={
@@ -71,8 +92,12 @@ const ItemContainer = ({
                       endIcon
                       variant="outlined"
                       color="primary"
+                      sx={{ marginLeft: 'auto' }}
+                      onClick={() => {
+                        addToCart(item);
+                      }}
                     >
-                      Press me
+                      Add to Cart
                     </Button>
                   }
                 >
