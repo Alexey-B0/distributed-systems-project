@@ -13,6 +13,6 @@ run `npm test` to run and observe unit tests
 
 Alternitavely, have node installed and run `bash ./run_client.sh` to execute commands to start up the client
 
-There is also a functionality to test code coverage. Simply run `npm run test`, then, go to client->coverage->Icov-report->index.html
+There is also a functionality to test code coverage. Simply run `npm run test:coverage`, then, go to client->coverage->Icov-report->index.html
 
 Run this html file locally (like live server in vscode) and navigate the site to view codebase coverage
