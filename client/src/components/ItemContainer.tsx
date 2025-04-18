@@ -29,19 +29,15 @@ const ItemContainer = ({
   const addCheapest = async (e: SyntheticEvent) => {
     e.stopPropagation();
     if (shopItem?.item.id) {
-      try {
-        const res = await BrokerService.getItem(shopItem.item.id);
-        const items = res.data;
+      const res = await BrokerService.getItem(shopItem.item.id);
+      const items = res.data;
 
-        if (items.length > 0) {
-          const cheapestItem = items.reduce(
-            (lowest: ShopItem, current: ShopItem) =>
-              current.item.price < lowest.item.price ? current : lowest
-          );
-          addToCart(cheapestItem);
-        }
-      } catch (err) {
-        console.error('Failed to fetch item list:', err);
+      if (items.length > 0) {
+        const cheapestItem = items.reduce(
+          (lowest: ShopItem, current: ShopItem) =>
+            current.item.price < lowest.item.price ? current : lowest
+        );
+        addToCart(cheapestItem);
       }
     }
   };
@@ -70,6 +66,7 @@ const ItemContainer = ({
         >
           <Typography component="span">{shopItem.item.name} </Typography>
           <Button
+            data-testid="general-add-to-cart-button"
             sx={{ marginLeft: 'auto' }}
             variant="outlined"
             color="primary"
@@ -88,6 +85,7 @@ const ItemContainer = ({
                   key={index}
                   secondaryAction={
                     <Button
+                      data-testid="detail-add-to-cart-button"
                       size="small"
                       endIcon
                       variant="outlined"

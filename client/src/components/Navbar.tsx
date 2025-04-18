@@ -41,7 +41,11 @@ export const Navbar = () => {
           <Button component={Link} to="/signin" color="inherit">
             Sign In
           </Button>
-          <IconButton color="inherit" onClick={() => navigate('/cart')}>
+          <IconButton
+            data-testid="cart-button"
+            color="inherit"
+            onClick={() => navigate('/cart')}
+          >
             <Badge badgeContent={items.length} color="secondary">
               <ShoppingCartIcon />
             </Badge>

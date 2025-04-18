@@ -1,7 +1,18 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SyntheticEvent } from 'react';
 import ItemContainer from './ItemContainer';
 import BrokerService from '../api/BrokerService';
+
+const mockAddToCart = jest.fn();
+
+jest.mock('../hooks/useCart', () => ({
+  useCart: () => ({
+    addToCart: mockAddToCart,
+    clearCart: jest.fn(),
+    removeFromCart: jest.fn(),
+    items: [],
+  }),
+}));
 
 jest.mock('../api/BrokerService');
 
@@ -37,7 +48,6 @@ describe('ItemContainer', () => {
   });
 
   it('renders shop item details when expanded and API call succeeds', async () => {
-    // Dummy response data matching your interfaces.
     const dummyResponseData = [
       {
         item: { id: 0, name: 'Detail Item', price: 10 },
@@ -60,7 +70,7 @@ describe('ItemContainer', () => {
 
     expect(screen.getByText('Test Item')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /Press me/i })
+      screen.getByRole('button', { name: /Add to Cart/i })
     ).toBeInTheDocument();
 
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
@@ -77,7 +87,7 @@ describe('ItemContainer', () => {
 
   it('renders fallback message when details are not available after loading', async () => {
     (BrokerService.getItem as jest.Mock).mockResolvedValueOnce({
-      data: undefined,
+      data: [],
     });
 
     render(
@@ -96,5 +106,76 @@ describe('ItemContainer', () => {
     );
 
     expect(screen.getByText('No details available')).toBeInTheDocument();
+  });
+
+  it('calls addToCart when a detail Add to Cart button is clicked', async () => {
+    const dummyResponseData = [
+      {
+        item: { id: 0, name: 'Detail Item', price: 10 },
+        quantity: 100,
+        shopId: 1,
+      },
+    ];
+
+    (BrokerService.getItem as jest.Mock).mockResolvedValueOnce({
+      data: dummyResponseData,
+    });
+
+    render(
+      <ItemContainer
+        shopItem={dummyShopItem}
+        id={1}
+        expanded={1}
+        handleChange={dummyHandleChange}
+      />
+    );
+
+    const addToCartButton = await screen.findByTestId(
+      'detail-add-to-cart-button'
+    );
+
+    fireEvent.click(addToCartButton);
+
+    await waitFor(() =>
+      expect(mockAddToCart).toHaveBeenCalledWith(dummyResponseData[0])
+    );
+  });
+
+  it('adds cheapest item to cart when first add to cart button is clicked', async () => {
+    const dummyResponseData = [
+      {
+        item: { id: 0, name: 'Detail Item', price: 10 },
+        quantity: 100,
+        shopId: 1,
+      },
+      {
+        item: { id: 1, name: 'Another Item', price: 5 },
+        quantity: 50,
+        shopId: 2,
+      },
+    ];
+
+    (BrokerService.getItem as jest.Mock).mockResolvedValue({
+      data: dummyResponseData,
+    });
+
+    render(
+      <ItemContainer
+        shopItem={dummyShopItem}
+        id={1}
+        expanded={1}
+        handleChange={dummyHandleChange}
+      />
+    );
+
+    const addToCartButton = await screen.findByTestId(
+      'general-add-to-cart-button'
+    );
+
+    fireEvent.click(addToCartButton);
+
+    await waitFor(() =>
+      expect(mockAddToCart).toHaveBeenCalledWith(dummyResponseData[1])
+    );
   });
 });

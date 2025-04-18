@@ -2,6 +2,15 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import SignIn from './SignIn';
 
+jest.mock('../hooks/useCart', () => ({
+  useCart: () => ({
+    addToCart: jest.fn(),
+    clearCart: jest.fn(),
+    removeFromCart: jest.fn(),
+    items: [],
+  }),
+}));
+
 describe('SignIn page', () => {
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => {});

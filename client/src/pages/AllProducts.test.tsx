@@ -3,6 +3,15 @@ import AllProducts from '../pages/AllProducts';
 import BrokerService from '../api/BrokerService';
 import { MemoryRouter } from 'react-router-dom';
 
+jest.mock('../hooks/useCart', () => ({
+  useCart: () => ({
+    addToCart: jest.fn(),
+    clearCart: jest.fn(),
+    removeFromCart: jest.fn(),
+    items: [],
+  }),
+}));
+
 jest.mock('../api/BrokerService');
 
 describe('AllProducts', () => {
@@ -10,7 +19,7 @@ describe('AllProducts', () => {
     jest.clearAllMocks();
   });
 
-  test('renders Navbar, heading and products list after fetching data', async () => {
+  it('renders Navbar, heading and products list after fetching data', async () => {
     const dummyShopItems = [
       {
         item: { id: 1, name: 'Test Product 1', price: 10 },
@@ -46,7 +55,7 @@ describe('AllProducts', () => {
     });
   });
 
-  test('renders heading with no products if API returns an empty array', async () => {
+  it('renders heading with no products if API returns an empty array', async () => {
     (BrokerService.getAll as jest.Mock).mockResolvedValueOnce({ data: [] });
 
     render(
