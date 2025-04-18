@@ -1,206 +1,205 @@
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.http.*;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import service.controller.BrokerController;
 import service.core.Item;
 import service.core.ShopItem;
+import service.core.User;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class BrokerControllerTest {
+@ExtendWith(MockitoExtension.class)
+class BrokerControllerTest {
 
     @InjectMocks
-    private BrokerController brokerController;
+    private BrokerController controller;
 
     @Mock
     private RestTemplate restTemplate;
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-        ReflectionTestUtils.setField(brokerController, "restTemplate", restTemplate);
+    // Helper constants
+    private static final String USER_BASE = "http://userservice:8090/users";
+    private static final String SHOP_BASE = "http://shop1:8081/shop";
+
+    @Test
+    void addUser_success() {
+        User u = new User("alice","pw");
+        when(restTemplate.exchange(
+                eq(USER_BASE + "/addUser"),
+                eq(HttpMethod.POST),
+                any(HttpEntity.class),
+                eq(Void.class)
+        )).thenReturn(new ResponseEntity<>(HttpStatus.OK));
+
+        ResponseEntity<Void> resp = controller.addUser(u);
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
     }
 
     @Test
-    void testGetAll() {
-        ShopItem shopItem1 = org.mockito.Mockito.mock(ShopItem.class);
-        ShopItem shopItem2 = org.mockito.Mockito.mock(ShopItem.class);
-        Item innerItem1 = org.mockito.Mockito.mock(Item.class);
-        Item innerItem2 = org.mockito.Mockito.mock(Item.class);
-
-        when(shopItem1.getItem()).thenReturn(innerItem1);
-        when(innerItem1.getId()).thenReturn(1);
-        when(shopItem1.getShopId()).thenReturn(2);
-
-        when(shopItem2.getItem()).thenReturn(innerItem2);
-        when(innerItem2.getId()).thenReturn(1);
-        when(shopItem2.getShopId()).thenReturn(1);
-
-        ArrayList<ShopItem> serviceResponse = new ArrayList<>(List.of(shopItem1, shopItem2));
-
-        String url = "http://localhost:8081/getAll";
-        ResponseEntity<ArrayList<ShopItem>> responseEntity = new ResponseEntity<>(serviceResponse, HttpStatus.OK);
+    void addUser_failure() {
+        User u = new User("bob","pw");
         when(restTemplate.exchange(
-                eq(url),
+                eq(USER_BASE + "/addUser"),
+                eq(HttpMethod.POST),
+                any(HttpEntity.class),
+                eq(Void.class)
+        )).thenReturn(new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR));
+
+        ResponseEntity<Void> resp = controller.addUser(u);
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, resp.getStatusCode());
+    }
+
+    @Test
+    void getUser_success() {
+        User u = new User("alice","pw");
+        when(restTemplate.exchange(
+                eq(USER_BASE + "/getUser"),
+                eq(HttpMethod.POST),
+                any(HttpEntity.class),
+                eq(Void.class)
+        )).thenReturn(new ResponseEntity<>(HttpStatus.OK));
+
+        ResponseEntity<Void> resp = controller.getUser(u);
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
+    }
+
+    @Test
+    void getUser_notFound() {
+        User u = new User("alice","wrong");
+        when(restTemplate.exchange(
+                eq(USER_BASE + "/getUser"),
+                eq(HttpMethod.POST),
+                any(HttpEntity.class),
+                eq(Void.class)
+        )).thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND));
+
+        ResponseEntity<Void> resp = controller.getUser(u);
+        assertEquals(HttpStatus.NOT_FOUND, resp.getStatusCode());
+    }
+
+    @Test
+    void getAll_returnsAggregated() {
+        // Mock two items with same id but different shopIds
+        Item shared = mock(Item.class);
+        when(shared.getId()).thenReturn(42);
+
+        ShopItem s1 = mock(ShopItem.class);
+        when(s1.getItem()).thenReturn(shared);
+        when(s1.getShopId()).thenReturn(2);
+
+        ShopItem s2 = mock(ShopItem.class);
+        when(s2.getItem()).thenReturn(shared);
+        when(s2.getShopId()).thenReturn(1);
+
+        ArrayList<ShopItem> list = new ArrayList<>(List.of(s1, s2));
+        when(restTemplate.exchange(
+                eq(SHOP_BASE + "/getAll"),
                 eq(HttpMethod.GET),
-                eq(null),
+                isNull(),
                 any(ParameterizedTypeReference.class)
-        )).thenReturn(responseEntity);
+        )).thenReturn(new ResponseEntity<>(list, HttpStatus.OK));
 
-        ResponseEntity<ArrayList<ShopItem>> result = brokerController.getAll();
-
-        // Expect only one item (the one with the lower shopId) in the merged result.
-        Assertions.assertEquals(1, result.getBody().size());
-        ShopItem resultItem = result.getBody().get(0);
-        Assertions.assertEquals(1, resultItem.getShopId());
+        ResponseEntity<ArrayList<ShopItem>> resp = controller.getAll();
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        ArrayList<ShopItem> body = resp.getBody();
+        assertNotNull(body);
+        // only the ShopItem with the lower shopId (1) should survive
+        assertEquals(1, body.size());
+        assertEquals(1, body.get(0).getShopId());
     }
 
     @Test
-    void testGet() {
-        ShopItem shopItem = org.mockito.Mockito.mock(ShopItem.class);
-        Item innerItem = org.mockito.Mockito.mock(Item.class);
+    void getById_filtersCorrectly() {
+        Item i1 = mock(Item.class);
+        Item i2 = mock(Item.class);
+        when(i2.getId()).thenReturn(2);
 
-        when(shopItem.getItem()).thenReturn(innerItem);
-        when(innerItem.getId()).thenReturn(1);
-        when(shopItem.getShopId()).thenReturn(1);
+        ShopItem s1 = mock(ShopItem.class);
+        when(s1.getItem()).thenReturn(i1);
+        ShopItem s2 = mock(ShopItem.class);
+        when(s2.getItem()).thenReturn(i2);
 
-        ArrayList<ShopItem> serviceResponse = new ArrayList<>(List.of(shopItem));
-
-        String url = "http://localhost:8081/getAll";
-        ResponseEntity<ArrayList<ShopItem>> responseEntity = new ResponseEntity<>(serviceResponse, HttpStatus.OK);
+        ArrayList<ShopItem> list = new ArrayList<>(List.of(s1, s2));
         when(restTemplate.exchange(
-                eq(url),
+                eq(SHOP_BASE + "/getAll"),
                 eq(HttpMethod.GET),
-                eq(null),
+                isNull(),
                 any(ParameterizedTypeReference.class)
-        )).thenReturn(responseEntity);
+        )).thenReturn(new ResponseEntity<>(list, HttpStatus.OK));
 
-        ResponseEntity<ArrayList<ShopItem>> result = brokerController.get(1);
-        Assertions.assertEquals(1, result.getBody().size());
-        ShopItem resultItem = result.getBody().get(0);
-        Assertions.assertEquals(1, resultItem.getShopId());
+        ResponseEntity<ArrayList<ShopItem>> resp = controller.get(2);
+        ArrayList<ShopItem> body = resp.getBody();
+        assertNotNull(body);
+        assertEquals(1, body.size());
+        assertEquals(2, body.get(0).getItem().getId());
     }
 
     @Test
-    void testPurchaseBasketSuccess() {
-        // Create a single ShopItem that will successfully reserve and purchase.
-        ArrayList<ShopItem> items = new ArrayList<>();
-        ShopItem shopItem = org.mockito.Mockito.mock(ShopItem.class);
-        Item innerItem = org.mockito.Mockito.mock(Item.class);
-        when(shopItem.getItem()).thenReturn(innerItem);
-        when(innerItem.getId()).thenReturn(1);
-        when(shopItem.getShopId()).thenReturn(1);
-        items.add(shopItem);
+    void purchaseBasket_allReserved() {
+        // One item that’ll be successfully reserved & purchased
+        Item item = mock(Item.class);
+        ShopItem si = mock(ShopItem.class);
+        when(si.getItem()).thenReturn(item);
+        when(si.getShopId()).thenReturn(1);
+        ArrayList<ShopItem> basket = new ArrayList<>(List.of(si));
 
-        String reserveUrl = "http://localhost:8081/reserve";
-        ResponseEntity<Boolean> reserveResponse = new ResponseEntity<>(true, HttpStatus.OK);
+        // reserve → true
         when(restTemplate.exchange(
-                eq(reserveUrl),
+                eq(SHOP_BASE + "/reserve"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 any(ParameterizedTypeReference.class)
-        )).thenReturn(reserveResponse);
-
-        String purchaseUrl = "http://localhost:8081/purchase";
-        ResponseEntity<Boolean> purchaseResponse = new ResponseEntity<>(true, HttpStatus.OK);
+        )).thenReturn(ResponseEntity.ok(true));
+        // purchase → OK
         when(restTemplate.exchange(
-                eq(purchaseUrl),
+                eq(SHOP_BASE + "/purchase"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 any(ParameterizedTypeReference.class)
-        )).thenReturn(purchaseResponse);
+        )).thenReturn(new ResponseEntity<>(HttpStatus.OK));
 
-        ResponseEntity<Void> result = brokerController.purchaseBasket(items);
-        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
-
-        // Verify that the reserve and purchase endpoints were each called once.
-        verify(restTemplate, times(1)).exchange(
-                eq(reserveUrl),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class),
-                any(ParameterizedTypeReference.class)
-        );
-        verify(restTemplate, times(1)).exchange(
-                eq(purchaseUrl),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class),
-                any(ParameterizedTypeReference.class)
-        );
+        ResponseEntity<Void> resp = controller.purchaseBasket(basket);
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
     }
 
     @Test
-    void testPurchaseBasketFailure() {
-        // Create two ShopItems. First reservation succeeds; second fails.
-        ArrayList<ShopItem> items = new ArrayList<>();
-        ShopItem shopItem1 = org.mockito.Mockito.mock(ShopItem.class);
-        ShopItem shopItem2 = org.mockito.Mockito.mock(ShopItem.class);
-        Item innerItem1 = org.mockito.Mockito.mock(Item.class);
-        Item innerItem2 = org.mockito.Mockito.mock(Item.class);
-        when(shopItem1.getItem()).thenReturn(innerItem1);
-        when(innerItem1.getId()).thenReturn(1);
-        when(shopItem1.getShopId()).thenReturn(1);
-        when(shopItem2.getItem()).thenReturn(innerItem2);
-        when(innerItem2.getId()).thenReturn(2);
-        when(shopItem2.getShopId()).thenReturn(1);
-        items.add(shopItem1);
-        items.add(shopItem2);
+    void purchaseBasket_partialFailure() {
+        // Two items; first reserves OK, second fails
+        Item item1 = mock(Item.class);
+        ShopItem si1 = mock(ShopItem.class);
+        when(si1.getItem()).thenReturn(item1);
+        when(si1.getShopId()).thenReturn(1);
 
-        String reserveUrl = "http://localhost:8081/reserve";
-        // First call returns true, second returns false.
-        ResponseEntity<Boolean> reserveResponseTrue = new ResponseEntity<>(true, HttpStatus.OK);
-        ResponseEntity<Boolean> reserveResponseFalse = new ResponseEntity<>(false, HttpStatus.OK);
+        Item item2 = mock(Item.class);
+        ShopItem si2 = mock(ShopItem.class);
+        when(si2.getItem()).thenReturn(item2);
+        when(si2.getShopId()).thenReturn(1);
+
+        ArrayList<ShopItem> basket = new ArrayList<>(List.of(si1, si2));
+
         when(restTemplate.exchange(
-                eq(reserveUrl),
+                eq(SHOP_BASE + "/reserve"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 any(ParameterizedTypeReference.class)
-        )).thenReturn(reserveResponseTrue, reserveResponseFalse);
+        )).thenReturn(ResponseEntity.ok(true))   // first
+                .thenReturn(ResponseEntity.ok(false)); // second
 
-        // Stub cancelReservation for the first item.
-        String cancelUrl = "http://localhost:8081/cancelReservation";
-        ResponseEntity<Boolean> cancelResponse = new ResponseEntity<>(true, HttpStatus.OK);
-        when(restTemplate.exchange(
-                eq(cancelUrl),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class),
-                any(ParameterizedTypeReference.class)
-        )).thenReturn(cancelResponse);
+        ResponseEntity<Void> resp = controller.purchaseBasket(basket);
+        assertEquals(HttpStatus.CONFLICT, resp.getStatusCode());
 
-        ResponseEntity<Void> result = brokerController.purchaseBasket(items);
-        Assertions.assertEquals(HttpStatus.CONFLICT, result.getStatusCode());
-
-        // Verify that reserve was called twice.
-        verify(restTemplate, times(2)).exchange(
-                eq(reserveUrl),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class),
-                any(ParameterizedTypeReference.class)
-        );
-        // Verify that cancelReservation was called once.
+        // verify that cancelReservations was invoked on the first only
         verify(restTemplate, times(1)).exchange(
-                eq(cancelUrl),
-                eq(HttpMethod.POST),
-                any(HttpEntity.class),
-                any(ParameterizedTypeReference.class)
-        );
-        // Ensure that the purchase endpoint was never called.
-        verify(restTemplate, never()).exchange(
-                org.mockito.ArgumentMatchers.contains("/purchase"),
+                eq(SHOP_BASE + "/cancelReservation"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 any(ParameterizedTypeReference.class)

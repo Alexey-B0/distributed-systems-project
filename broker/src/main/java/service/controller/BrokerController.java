@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestTemplate;
 import service.core.Item;
 import service.core.ShopItem;
+import service.core.User;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,8 +28,53 @@ public class BrokerController {
     RestTemplate restTemplate = new RestTemplate();
 
     private final Map<Integer, String> SHOP_SERVICES = Map.of(
-            1, "http://localhost:8081/shop"
+            1, "http://shop1:8081/shop"
     );
+
+    private final String USER_SERVICE = "http://userservice:8090/users";
+
+    @PostMapping("/addUser")
+    public ResponseEntity<Void> addUser(@RequestBody User user) {
+        String url = USER_SERVICE + "/addUser";
+        HttpEntity<User> requestEntity = new HttpEntity<>(user);
+
+        ResponseEntity<Void> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                requestEntity,
+                Void.class
+        );
+
+        if (response.getStatusCode().is2xxSuccessful()) {
+            return ResponseEntity.ok().build();
+        } else {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
+    @PostMapping("/getUser")
+    public ResponseEntity<Void> getUser(@RequestBody User user) {
+        String url = USER_SERVICE + "/getUser";
+        HttpEntity<User> requestEntity = new HttpEntity<>(user);
+
+        try {
+            ResponseEntity<Void> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    requestEntity,
+                    Void.class
+            );
+
+            if (response.getStatusCode().is2xxSuccessful()) {
+                return ResponseEntity.ok().build();
+            } else {
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
+        }
+
+    }
 
     @GetMapping("/getAll")
     public ResponseEntity<ArrayList<ShopItem>> getAll() {

@@ -10,5 +10,6 @@
         <module>core</module>
         <module>broker</module>
         <module>shop1</module>
+        <module>userService</module>
     </modules>
 </project>

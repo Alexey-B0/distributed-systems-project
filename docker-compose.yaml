@@ -13,7 +13,34 @@ services:
   adminer:
     image: dockette/adminer
     ports:
-      - 8070:80  
+      - 8070:80
+
+  postgres_main:
+    image: "postgres"
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: user
+    volumes:
+      - postgres_main_data:/var/lib/postgres/data/
+
+  broker:
+    build: ./broker
+    ports:
+      - "8080:8080"
+
+  userservice:
+    build: ./userservice
+    ports:
+      - "8090:8090"
+
+#  shop1:
+#    build: ./shop1
+#    ports:
+#      - "8081:8081"
 
 volumes:
   postgres_data:
+  postgres_main_data:
