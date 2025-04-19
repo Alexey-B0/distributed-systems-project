@@ -2,6 +2,15 @@ import { render, screen } from '@testing-library/react';
 import Home from '../pages/Home';
 import { MemoryRouter } from 'react-router-dom';
 
+jest.mock('../hooks/useCart', () => ({
+  useCart: () => ({
+    addToCart: jest.fn(),
+    clearCart: jest.fn(),
+    removeFromCart: jest.fn(),
+    items: [],
+  }),
+}));
+
 describe('Home Component', () => {
   it('renders the Navbar component', () => {
     render(
