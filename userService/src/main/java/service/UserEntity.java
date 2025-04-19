@@ -6,7 +6,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import service.core.User;
 
 @Entity
 @Table(name = "users")
@@ -23,9 +22,9 @@ public class UserEntity {
 
     protected UserEntity() {}
 
-    public UserEntity(User user) {
-        this.username = user.getUsername();
-        this.password = user.getPassword();
+    public UserEntity(String username, String hashedPassword) {
+        this.username = username;
+        this.password = hashedPassword;
     }
 
     public Long getId() {

@@ -1,22 +1,26 @@
 package service;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class UserService {
     private final UserEntityRepository repo;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserEntityRepository repo) {
+    public UserService(UserEntityRepository repo, PasswordEncoder passwordEncoder) {
         this.repo = repo;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public UserEntity addUser(UserEntity user) {
-        return repo.save(user);
+    public UserEntity addUser(String username, String rawPassword) {
+        String hashedPassword = passwordEncoder.encode(rawPassword);
+        return repo.save(new UserEntity(username, hashedPassword));
     }
 
-    public Optional<UserEntity> getUser(UserEntity user) {
-        return repo.findByUsernameAndPassword(user.getUsername(), user.getPassword());
+    public boolean authenticate(String username, String rawPassword) {
+        return repo.findByUsername(username)
+                .map(u -> passwordEncoder.matches(rawPassword, u.getPassword()))
+                .orElse(false);
     }
 }
