@@ -36,6 +36,11 @@ services:
     ports:
       - "8090:8090"
 
+  frontend:
+    build: ./client
+    ports:
+      - "8000:8000"
+
 #  shop1:
 #    build: ./shop1
 #    ports:

@@ -11,6 +11,15 @@ jest.mock('../hooks/useCart', () => ({
   }),
 }));
 
+jest.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    createUser: jest.fn(),
+    login: jest.fn(),
+    logout: jest.fn(),
+    user: [],
+  }),
+}));
+
 describe('SignIn page', () => {
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => {});

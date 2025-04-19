@@ -5,6 +5,26 @@ import { useCart } from '../hooks/useCart';
 import type ShopItem from '../interfaces/ShopItem';
 import { MemoryRouter } from 'react-router-dom';
 
+const mockNavigate = jest.fn();
+
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useNavigate: () => mockNavigate,
+}));
+
+let mockUser: string | null = 'John'; // Default to logged-in
+
+jest.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    createUser: jest.fn(),
+    login: jest.fn(),
+    logout: jest.fn(),
+    get user() {
+      return mockUser;
+    },
+  }),
+}));
+
 jest.mock('../hooks/useCart', () => ({
   useCart: jest.fn(),
 }));
@@ -89,7 +109,7 @@ describe('Cart', () => {
       removeFromCart: jest.fn(),
     });
 
-    mockPurchase.mockResolvedValueOnce({});
+    mockPurchase.mockResolvedValueOnce({ status: 200 });
 
     render(
       <MemoryRouter>
@@ -97,12 +117,121 @@ describe('Cart', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /purchase now/i }));
+    const purchaseButton = await screen.getByRole('button', {
+      name: /purchase now/i,
+    });
+
+    fireEvent.click(purchaseButton);
 
     await waitFor(() => {
       expect(mockPurchase).toHaveBeenCalledWith([item]);
       expect(mockClear).toHaveBeenCalled();
       expect(window.alert).toHaveBeenCalledWith('Purchase successful!');
     });
+  });
+
+  it('handles bad request for purchase items gracefully', async () => {
+    const item: ShopItem = {
+      item: { id: 2, name: 'Gadget', price: 9.99 },
+      quantity: 1,
+      shopId: 7,
+    };
+
+    mockUseCart.mockReturnValue({
+      items: [item],
+      addToCart: jest.fn(),
+      clearCart: jest.fn(),
+      removeFromCart: jest.fn(),
+    });
+
+    mockPurchase.mockResolvedValueOnce({ status: 500 });
+
+    render(
+      <MemoryRouter>
+        <Cart />
+      </MemoryRouter>
+    );
+
+    const purchaseButton = await screen.getByRole('button', {
+      name: /purchase now/i,
+    });
+
+    fireEvent.click(purchaseButton);
+
+    await waitFor(() => {
+      expect(mockPurchase).toHaveBeenCalledWith([item]);
+      expect(window.alert).toHaveBeenCalledWith(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
+    });
+  });
+
+  it('handles undefined response for purchase items gracefully', async () => {
+    const item: ShopItem = {
+      item: { id: 2, name: 'Gadget', price: 9.99 },
+      quantity: 1,
+      shopId: 7,
+    };
+
+    mockUseCart.mockReturnValue({
+      items: [item],
+      addToCart: jest.fn(),
+      clearCart: jest.fn(),
+      removeFromCart: jest.fn(),
+    });
+
+    mockPurchase.mockResolvedValueOnce(undefined);
+
+    render(
+      <MemoryRouter>
+        <Cart />
+      </MemoryRouter>
+    );
+
+    const purchaseButton = await screen.getByRole('button', {
+      name: /purchase now/i,
+    });
+
+    fireEvent.click(purchaseButton);
+
+    await waitFor(() => {
+      expect(mockPurchase).toHaveBeenCalledWith([item]);
+      expect(window.alert).toHaveBeenCalledWith(
+        'A network error has occured, please check your connection'
+      );
+    });
+  });
+
+  it('shows login button and navigates to /signin if user is not logged in', async () => {
+    const item: ShopItem = {
+      item: { id: 3, name: 'Thingy', price: 5.55 },
+      quantity: 1,
+      shopId: 1,
+    };
+
+    mockUser = null;
+
+    mockUseCart.mockReturnValue({
+      items: [item],
+      addToCart: jest.fn(),
+      clearCart: jest.fn(),
+      removeFromCart: jest.fn(),
+    });
+
+    render(
+      <MemoryRouter>
+        <Cart />
+      </MemoryRouter>
+    );
+
+    const loginBtn = await screen.findByRole('button', {
+      name: /log in to purchase/i,
+    });
+
+    expect(loginBtn).toBeInTheDocument();
+
+    fireEvent.click(loginBtn);
+
+    expect(mockNavigate).toHaveBeenCalledWith('/signin');
   });
 });

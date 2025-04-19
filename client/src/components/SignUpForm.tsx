@@ -1,19 +1,38 @@
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
+import { useAuth } from '../hooks/useAuth';
 
 const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string>('');
+  const { createUser } = useAuth();
 
-  const handleSubmit = () => {
+  const handleSubmit = async (e: SyntheticEvent) => {
+    e.preventDefault();
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
-    // TODO api call to create user
-    console.log('Signing up with', { username, password });
+    const response = await createUser(username, password);
+
+    if (!response) {
+      alert('A network error has occured, please check your connection');
+      return;
+    }
+
+    if (response?.status === 200) {
+      alert('User created successfully!');
+    } else
+      alert(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
+
+    setError('');
+    setUsername('');
+    setPassword('');
+    setConfirmPassword('');
   };
 
   return (

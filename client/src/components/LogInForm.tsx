@@ -1,13 +1,33 @@
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
+import { useAuth } from '../hooks/useAuth';
 
 const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string>('');
+  const { login } = useAuth();
 
-  const handleSubmit = () => {
-    // TODO api call to log in
-    console.log('Logging in with', { username, password });
+  const handleSubmit = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    const response = await login(username, password);
+
+    if (!response) {
+      alert('A network error has occured, please check your connection');
+      return;
+    }
+
+    if (response?.status === 200) {
+      alert('Sign in successful!');
+    } else if (response.status === 404) {
+      setError('User not found, please enter the data again');
+    } else
+      alert(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
+
+    setUsername('');
+    setPassword('');
   };
 
   return (
@@ -15,6 +35,12 @@ const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
       <Typography variant="h5" gutterBottom>
         Log In
       </Typography>
+
+      {error && (
+        <Typography color="error" variant="body2">
+          {error}
+        </Typography>
+      )}
 
       <TextField
         label="Username"
