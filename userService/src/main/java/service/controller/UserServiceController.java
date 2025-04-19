@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import service.UserEntity;
 import service.UserService;
 import service.core.User;
 
@@ -20,18 +19,15 @@ public class UserServiceController {
 
     @PostMapping("/addUser")
     public ResponseEntity<Void> addUser(@RequestBody User user) {
-        UserEntity userEntity = new UserEntity(user);
-        service.addUser(userEntity);
+        service.addUser(user.getUsername(), user.getPassword());
 
-        // A failed user addition will throw a DataIntegrityViolationException, that will be handled by broker
+        // A failed user addition will throw an exception, that will be handled by broker
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/getUser")
     public ResponseEntity<Void> getUser(@RequestBody User user) {
-        UserEntity userEntity = new UserEntity(user);
-
-        if (service.getUser(userEntity).isPresent()) {
+        if (service.authenticate(user.getUsername(), user.getPassword())) {
             return ResponseEntity.ok().build();
         }
         return ResponseEntity.notFound().build();
