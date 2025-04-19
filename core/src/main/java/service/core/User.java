@@ -1,8 +1,10 @@
 package service.core;
 
+import org.springframework.hateoas.RepresentationModel;
+
 import java.util.Objects;
 
-public class User {
+public class User extends RepresentationModel<User> {
     private String username;
     private String password;
 

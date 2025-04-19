@@ -18,17 +18,17 @@ public class UserServiceController {
     }
 
     @PostMapping("/addUser")
-    public ResponseEntity<Void> addUser(@RequestBody User user) {
+    public ResponseEntity<User> addUser(@RequestBody User user) {
         service.addUser(user.getUsername(), user.getPassword());
 
         // A failed user addition will throw an exception, that will be handled by broker
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping("/getUser")
-    public ResponseEntity<Void> getUser(@RequestBody User user) {
+    public ResponseEntity<User> getUser(@RequestBody User user) {
         if (service.authenticate(user.getUsername(), user.getPassword())) {
-            return ResponseEntity.ok().build();
+            return ResponseEntity.ok(user);
         }
         return ResponseEntity.notFound().build();
     }
