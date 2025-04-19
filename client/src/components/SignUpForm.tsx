@@ -12,7 +12,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       setError('Passwords do not match');
       return;
     }
-    // TODO api call to create user
+    // TODO call hook
     console.log('Signing up with', { username, password });
   };
 

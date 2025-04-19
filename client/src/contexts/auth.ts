@@ -1,8 +1,5 @@
 import { createContext } from 'react';
-
-export type User = {
-  username: string;
-};
+import User from '../interfaces/User';
 
 export type AuthContextType = {
   user: User | null;

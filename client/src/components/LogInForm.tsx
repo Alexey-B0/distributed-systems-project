@@ -6,7 +6,7 @@ const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
   const [password, setPassword] = useState('');
 
   const handleSubmit = () => {
-    // TODO api call to log in
+    // TODO call hook
     console.log('Logging in with', { username, password });
   };
 
