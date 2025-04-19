@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
+import { useAuth } from '../hooks/useAuth';
 
 const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const { login } = useAuth();
 
-  const handleSubmit = () => {
-    // TODO call hook
-    console.log('Logging in with', { username, password });
+  const handleSubmit = (e: SyntheticEvent) => {
+    e.preventDefault();
+    login(username, password);
+    console.log('Logging in with', { username });
   };
 
   return (

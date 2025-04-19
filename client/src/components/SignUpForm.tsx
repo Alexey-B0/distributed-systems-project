@@ -1,19 +1,23 @@
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
+import { useAuth } from '../hooks/useAuth';
 
 const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string>('');
+  const { createUser } = useAuth();
 
-  const handleSubmit = () => {
+  const handleSubmit = (e: SyntheticEvent) => {
+    e.preventDefault();
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
-    // TODO call hook
-    console.log('Signing up with', { username, password });
+    setError('');
+    createUser(username, password);
+    alert('User created!');
   };
 
   return (

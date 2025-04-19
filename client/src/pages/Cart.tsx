@@ -24,7 +24,12 @@ const Cart = () => {
       navigate('/signin');
       return;
     }
-    await BrokerService.purchaseItems(items);
+    await BrokerService.purchaseItems(items).then((res) => {
+      if (res.status !== 200) {
+        alert('Purchase failed! Please try again later.');
+        return;
+      }
+    });
     clearCart();
     alert('Purchase successful!');
   };
