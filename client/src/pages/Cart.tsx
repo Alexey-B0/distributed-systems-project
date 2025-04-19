@@ -10,13 +10,20 @@ import {
 import BrokerService from '../api/BrokerService';
 import { useCart } from '../hooks/useCart';
 import { Navbar } from '../components/Navbar';
+import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 const Cart = () => {
   const { items, clearCart, removeFromCart } = useCart();
-
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const total = items.reduce((sum, item) => sum + item.item.price, 0);
 
   const onPurchase = async () => {
+    if (!user) {
+      navigate('/signin');
+      return;
+    }
     await BrokerService.purchaseItems(items);
     clearCart();
     alert('Purchase successful!');
@@ -55,7 +62,7 @@ const Cart = () => {
             <Grid spacing={2} container>
               {' '}
               <Button variant="contained" sx={{ mt: 2 }} onClick={onPurchase}>
-                Purchase Now
+                {user ? 'Purchase' : 'Log in to Purchase'}
               </Button>
               <Button variant="contained" sx={{ mt: 2 }} onClick={clearCart}>
                 Clear Cart

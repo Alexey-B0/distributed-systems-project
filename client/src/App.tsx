@@ -5,19 +5,22 @@ import AllProducts from './pages/AllProducts';
 import SignIn from './pages/SignIn';
 import Cart from './pages/Cart';
 import { CartProvider } from './contexts/CartContext';
+import { AuthProvider } from './contexts/AuthContext';
 
 function App() {
   return (
-    <CartProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/page1" element={<AllProducts />}></Route>
-          <Route path="/signin" element={<SignIn />}></Route>
-          <Route path="/cart" element={<Cart />}></Route>
-        </Routes>
-      </Router>
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/page1" element={<AllProducts />}></Route>
+            <Route path="/signin" element={<SignIn />}></Route>
+            <Route path="/cart" element={<Cart />}></Route>
+          </Routes>
+        </Router>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 
