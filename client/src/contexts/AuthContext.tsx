@@ -1,20 +1,34 @@
 import { ReactNode, useState } from 'react';
 import { AuthContext, AuthContextType } from './auth';
 import User from '../interfaces/User';
+import BrokerService from '../api/BrokerService';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
 
   const login = async (username: string, password: string) => {
-    // TODO: call API here, integrated with call rather than if both username and password
-    if (username && password) {
-      setUser({ username, password });
+    try {
+      const res = await BrokerService.getUser({ username, password });
+      if (res.status === 200) {
+        setUser({ username });
+      }
+      return res;
+    } catch (error) {
+      console.log(error);
+      return null;
     }
   };
 
   const createUser = async (username: string, password: string) => {
-    if (username && password) {
-      setUser({ username, password });
+    try {
+      const res = await BrokerService.addUser({ username, password });
+      if (res.status === 200) {
+        setUser({ username });
+      }
+      return res;
+    } catch (error) {
+      console.log(error);
+      return null;
     }
   };
 

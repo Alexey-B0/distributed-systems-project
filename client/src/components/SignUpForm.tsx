@@ -9,15 +9,30 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
   const [error, setError] = useState<string>('');
   const { createUser } = useAuth();
 
-  const handleSubmit = (e: SyntheticEvent) => {
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
+    const response = await createUser(username, password);
+
+    if (!response) {
+      alert('A network error has occured, please check your connection');
+      return;
+    }
+
+    if (response?.status === 200) {
+      alert('user created successfully!');
+    } else
+      alert(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
+
     setError('');
-    createUser(username, password);
-    alert('User created!');
+    setUsername('');
+    setPassword('');
+    setConfirmPassword('');
   };
 
   return (
