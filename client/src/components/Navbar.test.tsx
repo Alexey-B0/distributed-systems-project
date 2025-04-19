@@ -18,6 +18,15 @@ jest.mock('../hooks/useCart', () => ({
   }),
 }));
 
+jest.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    createUser: jest.fn(),
+    login: jest.fn(),
+    logout: jest.fn(),
+    user: [],
+  }),
+}));
+
 describe('Navbar', () => {
   it('renders the navbar with shop icon and links', () => {
     render(

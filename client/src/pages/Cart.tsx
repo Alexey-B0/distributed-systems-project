@@ -29,20 +29,21 @@ const Cart = () => {
     }
 
     setIsLoading(true);
-    try {
-      const res = await BrokerService.purchaseItems(items);
 
-      if (res.status === 200) {
-        clearCart();
-        alert('Purchase successful!');
-      } else {
-        alert('Purchase failed. Please try again.');
-      }
-    } catch (error) {
-      console.error('Error during purchase:', error);
-      alert('An error occurred. Check your connection and try again.');
-    } finally {
-      setIsLoading(false);
+    const response = await BrokerService.purchaseItems(items);
+
+    if (!response) {
+      alert('A network error has occured, please check your connection');
+      return;
+    }
+
+    if (response.status === 200) {
+      clearCart();
+      alert('Purchase successful!');
+    } else {
+      alert(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
     }
   };
 
@@ -70,7 +71,7 @@ const Cart = () => {
                     onClick={() => removeFromCart(shopItem)}
                     disabled={isLoading}
                   >
-                    Remove
+                    Remove Item
                   </Button>
                 </ListItem>
               ))}
@@ -88,7 +89,7 @@ const Cart = () => {
                   disabled={isLoading}
                   startIcon={isLoading ? <CircularProgress size={20} /> : null}
                 >
-                  {user ? 'Purchase' : 'Log in to Purchase'}
+                  {user ? 'Purchase now' : 'Log in to Purchase'}
                 </Button>
               </Grid>
               <Grid>

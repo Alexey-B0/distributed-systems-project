@@ -1,12 +1,37 @@
 import BrokerService from './BrokerService';
 import API from './api';
 import ShopItem from '../interfaces/ShopItem';
+import User from '../interfaces/User';
 
 jest.mock('./api');
 
 describe('BrokerService', () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('should fetch getUser successfully with getUser', async () => {
+    const mockResponseData = { status: 200 };
+    const mockUser: User = { username: 'John', password: 'secret' };
+
+    (API.post as jest.Mock).mockResolvedValueOnce({ data: mockResponseData });
+
+    const response = await BrokerService.getUser(mockUser);
+
+    expect(API.post).toHaveBeenCalledWith('/getUser', mockUser);
+    expect(response.data).toEqual(mockResponseData);
+  });
+
+  it('should call adduser successfully with addUser', async () => {
+    const mockResponseData = { status: 200 };
+    const mockUser: User = { username: 'John', password: 'secret' };
+
+    (API.post as jest.Mock).mockResolvedValueOnce({ data: mockResponseData });
+
+    const response = await BrokerService.addUser(mockUser);
+
+    expect(API.post).toHaveBeenCalledWith('/addUser', mockUser);
+    expect(response.data).toEqual(mockResponseData);
   });
 
   it('should fetch all items successfully with getAll', async () => {
@@ -89,5 +114,33 @@ describe('BrokerService', () => {
     );
 
     expect(API.post).toHaveBeenCalledWith('/purchase', mockItems);
+  });
+
+  it('should handle failure gracefully when getUser is called', async () => {
+    const mockItems: User = { username: 'John', password: 'secret' };
+
+    (API.post as jest.Mock).mockRejectedValueOnce(
+      new Error('Failed to get User')
+    );
+
+    await expect(BrokerService.getUser(mockItems)).rejects.toThrow(
+      'Failed to get User'
+    );
+
+    expect(API.post).toHaveBeenCalledWith('/getUser', mockItems);
+  });
+
+  it('should handle failure gracefully when addUser is called', async () => {
+    const mockItems: User = { username: 'John', password: 'secret' };
+
+    (API.post as jest.Mock).mockRejectedValueOnce(
+      new Error('Failed to add User')
+    );
+
+    await expect(BrokerService.addUser(mockItems)).rejects.toThrow(
+      'Failed to add User'
+    );
+
+    expect(API.post).toHaveBeenCalledWith('/addUser', mockItems);
   });
 });

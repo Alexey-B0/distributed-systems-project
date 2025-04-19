@@ -23,7 +23,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
     }
 
     if (response?.status === 200) {
-      alert('user created successfully!');
+      alert('User created successfully!');
     } else
       alert(
         'We are experiencing some difficluties on our end. Please try again later'

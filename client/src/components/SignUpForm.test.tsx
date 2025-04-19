@@ -1,10 +1,21 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import SignupForm from './SignUpForm';
 
 const renderWithTheme = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={createTheme()}>{ui}</ThemeProvider>);
+
+const mockCreateUser = jest.fn();
+
+jest.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    createUser: mockCreateUser,
+    login: jest.fn(),
+    logout: jest.fn(),
+    user: [],
+  }),
+}));
 
 describe('SignupForm', () => {
   let onSwitchToLogin: jest.Mock;
@@ -54,8 +65,7 @@ describe('SignupForm', () => {
     expect((confirmPasswordInput as HTMLInputElement).value).toBe('hunter2');
   });
 
-  it('shows an error message when passwords do not match and does not call console.log', () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  it('shows an error message when passwords do not match', () => {
     renderWithTheme(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
 
     const userInput = screen.getByRole('textbox', { name: /username/i });
@@ -69,12 +79,12 @@ describe('SignupForm', () => {
     fireEvent.click(submitBtn);
 
     expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
-    expect(logSpy).not.toHaveBeenCalled();
   });
 
-  it('calls console.log with credentials when passwords match', () => {
-    const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  it('creates alert when user is created', () => {
+    jest.spyOn(window, 'alert').mockImplementation(() => {});
     renderWithTheme(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
+    mockCreateUser.mockResolvedValueOnce({ status: 200 });
 
     const userInput = screen.getByRole('textbox', { name: /username/i });
     const [passwordInput, confirmPasswordInput] =
@@ -86,9 +96,8 @@ describe('SignupForm', () => {
     fireEvent.change(confirmPasswordInput, { target: { value: 'secret123' } });
     fireEvent.click(submitBtn);
 
-    expect(logSpy).toHaveBeenCalledWith('Signing up with', {
-      username: 'carol',
-      password: 'secret123',
+    return waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith('User created successfully!');
     });
   });
 
@@ -99,5 +108,49 @@ describe('SignupForm', () => {
     fireEvent.click(loginLink);
 
     expect(onSwitchToLogin).toHaveBeenCalledTimes(1);
+  });
+
+  it('creates alert when creating user response is undefined', () => {
+    jest.spyOn(window, 'alert').mockImplementation(() => {});
+    renderWithTheme(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
+    mockCreateUser.mockResolvedValueOnce(undefined);
+
+    const userInput = screen.getByRole('textbox', { name: /username/i });
+    const [passwordInput, confirmPasswordInput] =
+      screen.getAllByLabelText(/password/i);
+    const submitBtn = screen.getByRole('button', { name: /sign up/i });
+
+    fireEvent.change(userInput, { target: { value: 'carol' } });
+    fireEvent.change(passwordInput, { target: { value: 'secret123' } });
+    fireEvent.change(confirmPasswordInput, { target: { value: 'secret123' } });
+    fireEvent.click(submitBtn);
+
+    return waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(
+        'A network error has occured, please check your connection'
+      );
+    });
+  });
+
+  it('creates alert when creating user response is bad', () => {
+    jest.spyOn(window, 'alert').mockImplementation(() => {});
+    renderWithTheme(<SignupForm onSwitchToLogin={onSwitchToLogin} />);
+    mockCreateUser.mockResolvedValueOnce({ status: 500 });
+
+    const userInput = screen.getByRole('textbox', { name: /username/i });
+    const [passwordInput, confirmPasswordInput] =
+      screen.getAllByLabelText(/password/i);
+    const submitBtn = screen.getByRole('button', { name: /sign up/i });
+
+    fireEvent.change(userInput, { target: { value: 'carol' } });
+    fireEvent.change(passwordInput, { target: { value: 'secret123' } });
+    fireEvent.change(confirmPasswordInput, { target: { value: 'secret123' } });
+    fireEvent.click(submitBtn);
+
+    return waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(
+        'We are experiencing some difficluties on our end. Please try again later'
+      );
+    });
   });
 });

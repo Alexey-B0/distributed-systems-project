@@ -12,6 +12,15 @@ jest.mock('../hooks/useCart', () => ({
   }),
 }));
 
+jest.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    createUser: jest.fn(),
+    login: jest.fn(),
+    logout: jest.fn(),
+    user: [],
+  }),
+}));
+
 jest.mock('../api/BrokerService');
 
 describe('AllProducts', () => {
