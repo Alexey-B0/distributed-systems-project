@@ -39,6 +39,20 @@ public class BrokerController {
 
     private final String USER_SERVICE = "http://userservice:8090/users";
 
+    @GetMapping("")
+    public ResponseEntity<RepresentationModel<?>> brokerLinks() {
+        RepresentationModel<?> model = new RepresentationModel<>();
+
+        model.add(Link.of("http://broker:8080/broker").withSelfRel());
+        model.add(Link.of("http://broker:8080/broker/addUser").withRel("addUser"));
+        model.add(Link.of("http://broker:8080/broker/verifyUser").withRel("verifyUser"));
+        model.add(Link.of("http://broker:8080/broker/getAll").withRel("browseItems"));
+        model.add(Link.of("http://broker:8080/broker/purchase").withRel("purchase"));
+
+        return ResponseEntity.ok(model);
+    }
+
+
     @PostMapping("/addUser")
     public ResponseEntity<RepresentationModel<?>> addUser(@RequestBody User user) {
         String url = USER_SERVICE + "/addUser";
