@@ -49,7 +49,7 @@ class BrokerControllerTest {
 
         assertEquals(HttpStatus.OK, resp.getStatusCode());
         assertTrue(resp.getBody().getLinks().hasLink("self"));
-        assertTrue(resp.getBody().getLinks().hasLink("getUser"));
+        assertTrue(resp.getBody().getLinks().hasLink("verifyUser"));
     }
 
     @Test
@@ -68,17 +68,17 @@ class BrokerControllerTest {
     }
 
     @Test
-    void getUser_success() {
+    void verifyUser_success() {
         User u = new User("alice","pw");
         User returned = new User("alice","pw");
         when(restTemplate.exchange(
-                eq(USER_BASE + "/getUser"),
+                eq(USER_BASE + "/verifyUser"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 eq(User.class)
         )).thenReturn(new ResponseEntity<>(returned, HttpStatus.OK));
 
-        ResponseEntity<EntityModel<User>> resp = controller.getUser(u);
+        ResponseEntity<EntityModel<User>> resp = controller.verifyUser(u);
 
         assertEquals(HttpStatus.OK, resp.getStatusCode());
         EntityModel<User> body = resp.getBody();
@@ -89,16 +89,16 @@ class BrokerControllerTest {
     }
 
     @Test
-    void getUser_notFound() {
+    void verifyUser_notFound() {
         User u = new User("alice","wrong");
         when(restTemplate.exchange(
-                eq(USER_BASE + "/getUser"),
+                eq(USER_BASE + "/verifyUser"),
                 eq(HttpMethod.POST),
                 any(HttpEntity.class),
                 eq(User.class)
         )).thenThrow(new HttpClientErrorException(HttpStatus.NOT_FOUND));
 
-        ResponseEntity<EntityModel<User>> resp = controller.getUser(u);
+        ResponseEntity<EntityModel<User>> resp = controller.verifyUser(u);
 
         assertEquals(HttpStatus.NOT_FOUND, resp.getStatusCode());
     }
