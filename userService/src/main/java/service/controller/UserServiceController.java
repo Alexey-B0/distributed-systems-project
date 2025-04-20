@@ -25,7 +25,7 @@ public class UserServiceController {
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("/getUser")
+    @PostMapping("/verifyUser")
     public ResponseEntity<User> getUser(@RequestBody User user) {
         if (service.authenticate(user.getUsername(), user.getPassword())) {
             return ResponseEntity.ok(user);

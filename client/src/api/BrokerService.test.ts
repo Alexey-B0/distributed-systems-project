@@ -16,9 +16,9 @@ describe('BrokerService', () => {
 
     (API.post as jest.Mock).mockResolvedValueOnce({ data: mockResponseData });
 
-    const response = await BrokerService.getUser(mockUser);
+    const response = await BrokerService.verifyUser(mockUser);
 
-    expect(API.post).toHaveBeenCalledWith('/getUser', mockUser);
+    expect(API.post).toHaveBeenCalledWith('/verifyUser', mockUser);
     expect(response.data).toEqual(mockResponseData);
   });
 
@@ -123,11 +123,11 @@ describe('BrokerService', () => {
       new Error('Failed to get User')
     );
 
-    await expect(BrokerService.getUser(mockItems)).rejects.toThrow(
+    await expect(BrokerService.verifyUser(mockItems)).rejects.toThrow(
       'Failed to get User'
     );
 
-    expect(API.post).toHaveBeenCalledWith('/getUser', mockItems);
+    expect(API.post).toHaveBeenCalledWith('/verifyUser', mockItems);
   });
 
   it('should handle failure gracefully when addUser is called', async () => {

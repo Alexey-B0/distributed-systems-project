@@ -24,6 +24,8 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
 
     if (response?.status === 200) {
       alert('User created successfully!');
+    } else if (response.status === 404) {
+      setError('Username already exists, please make another one');
     } else
       alert(
         'We are experiencing some difficluties on our end. Please try again later'

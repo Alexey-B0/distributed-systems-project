@@ -133,23 +133,23 @@ describe('LoginForm', () => {
     });
   });
 
-  it('creates alert when getting user return not found', () => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
+  it('shows inline error when login returns 404', async () => {
     renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
     mockLogin.mockResolvedValueOnce({ status: 404 });
 
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
-    const submit = screen.getByRole('button', { name: /log in/i });
+    fireEvent.change(screen.getByRole('textbox', { name: /username/i }), {
+      target: { value: 'bob' },
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'secret' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /log in/i }));
 
-    fireEvent.change(user, { target: { value: 'bob' } });
-    fireEvent.change(pass, { target: { value: 'secret' } });
-    fireEvent.click(submit);
-
-    return waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        'User not found, please enter the data again'
-      );
+    // wait for the error message to appear
+    await waitFor(() => {
+      expect(
+        screen.getByText('User not found, please enter the data again')
+      ).toBeInTheDocument();
     });
   });
 });

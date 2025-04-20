@@ -54,7 +54,7 @@ public class BrokerController {
         if (response.getStatusCode().is2xxSuccessful()) {
             RepresentationModel<?> model = new RepresentationModel<>();
             model.add(Link.of("http://broker:8080/addUser").withSelfRel());
-            model.add(Link.of("http://broker:8080/getUser").withRel("getUser"));
+            model.add(Link.of("http://broker:8080/verifyUser").withRel("verifyUser"));
 
             return ResponseEntity.ok(model);
         } else {
@@ -62,9 +62,9 @@ public class BrokerController {
         }
     }
 
-    @PostMapping("/getUser")
-    public ResponseEntity<EntityModel<User>> getUser(@RequestBody User user) {
-        String url = USER_SERVICE + "/getUser";
+    @PostMapping("/verifyUser")
+    public ResponseEntity<EntityModel<User>> verifyUser(@RequestBody User user) {
+        String url = USER_SERVICE + "/verifyUser";
         HttpEntity<User> requestEntity = new HttpEntity<>(user);
 
         try {
@@ -79,7 +79,7 @@ public class BrokerController {
                 User userResponse = response.getBody();
 
                 EntityModel<User> entityModel = EntityModel.of(userResponse);
-                entityModel.add(Link.of("http://broker:8080/getUser").withSelfRel());
+                entityModel.add(Link.of("http://broker:8080/verifyUser").withSelfRel());
                 entityModel.add(Link.of("http://broker:8080/addUser").withRel("addUser"));
 
                 return ResponseEntity.ok(entityModel);
