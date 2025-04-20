@@ -1,6 +1,10 @@
 package service.controller;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.RepresentationModel;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -19,7 +23,9 @@ import service.core.User;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value="/broker")
@@ -34,7 +40,7 @@ public class BrokerController {
     private final String USER_SERVICE = "http://userservice:8090/users";
 
     @PostMapping("/addUser")
-    public ResponseEntity<Void> addUser(@RequestBody User user) {
+    public ResponseEntity<RepresentationModel<?>> addUser(@RequestBody User user) {
         String url = USER_SERVICE + "/addUser";
         HttpEntity<User> requestEntity = new HttpEntity<>(user);
 
@@ -46,38 +52,47 @@ public class BrokerController {
         );
 
         if (response.getStatusCode().is2xxSuccessful()) {
-            return ResponseEntity.ok().build();
+            RepresentationModel<?> model = new RepresentationModel<>();
+            model.add(Link.of("http://broker:8080/addUser").withSelfRel());
+            model.add(Link.of("http://broker:8080/getUser").withRel("getUser"));
+
+            return ResponseEntity.ok(model);
         } else {
             return ResponseEntity.status(500).build();
         }
     }
 
     @PostMapping("/getUser")
-    public ResponseEntity<Void> getUser(@RequestBody User user) {
+    public ResponseEntity<EntityModel<User>> getUser(@RequestBody User user) {
         String url = USER_SERVICE + "/getUser";
         HttpEntity<User> requestEntity = new HttpEntity<>(user);
 
         try {
-            ResponseEntity<Void> response = restTemplate.exchange(
+            ResponseEntity<User> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
                     requestEntity,
-                    Void.class
+                    User.class
             );
 
             if (response.getStatusCode().is2xxSuccessful()) {
-                return ResponseEntity.ok().build();
+                User userResponse = response.getBody();
+
+                EntityModel<User> entityModel = EntityModel.of(userResponse);
+                entityModel.add(Link.of("http://broker:8080/getUser").withSelfRel());
+                entityModel.add(Link.of("http://broker:8080/addUser").withRel("addUser"));
+
+                return ResponseEntity.ok(entityModel);
             } else {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
         }
-
     }
 
     @GetMapping("/getAll")
-    public ResponseEntity<ArrayList<ShopItem>> getAll() {
+    public ResponseEntity<CollectionModel<EntityModel<ShopItem>>> getAll() {
         HashMap<Integer, ShopItem> shopItems = new HashMap<>();
 
         for (Map.Entry<Integer, String> entry : SHOP_SERVICES.entrySet()) {
@@ -100,12 +115,19 @@ public class BrokerController {
             }
         }
 
-        return ResponseEntity.ok(new ArrayList<>(shopItems.values()));
+        List<EntityModel<ShopItem>> itemModels = shopItems.values().stream()
+                .map(item -> EntityModel.of(item,
+                        Link.of("http://broker:8080/get/" + item.getItem().getId()).withSelfRel(),
+                        Link.of("http://broker:8080/purchase").withRel("purchase")))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(CollectionModel.of(itemModels,
+                Link.of("http://broker:8080/getAll").withSelfRel()));
     }
 
     @GetMapping("/get/{itemId}")
-    public ResponseEntity<ArrayList<ShopItem>> get(@PathVariable Integer itemId) {
-        ArrayList<ShopItem> shopItems = new ArrayList<>();
+    public ResponseEntity<CollectionModel<EntityModel<ShopItem>>> get(@PathVariable Integer itemId) {
+        List<EntityModel<ShopItem>> shopItemModels = new ArrayList<>();
 
         for (Map.Entry<Integer, String> entry : SHOP_SERVICES.entrySet()) {
             String url = entry.getValue() + "/getAll";
@@ -121,16 +143,19 @@ public class BrokerController {
 
             for (ShopItem item : items) {
                 if (item.getItem().getId() == itemId) {
-                    shopItems.add(item);
+                    EntityModel<ShopItem> model = EntityModel.of(item,
+                            Link.of("http://broker:8080/get/" + itemId).withSelfRel(),
+                            Link.of("http://broker:8080/purchase").withRel("purchase"));
+                    shopItemModels.add(model);
                 }
             }
         }
 
-        return ResponseEntity.ok(shopItems);
+        return ResponseEntity.ok(CollectionModel.of(shopItemModels));
     }
 
     @PostMapping("/purchase")
-    public ResponseEntity<Void> purchaseBasket(@RequestBody ArrayList<ShopItem> items) {
+    public ResponseEntity<RepresentationModel<?>> purchaseBasket(@RequestBody ArrayList<ShopItem> items) {
         int itemsReserved = reserveItems(items);
 
         if (itemsReserved != items.size()) {
@@ -140,7 +165,11 @@ public class BrokerController {
 
         purchaseItems(items);
 
-        return ResponseEntity.ok().build();
+        RepresentationModel<?> model = new RepresentationModel<>();
+        model.add(Link.of("http://broker:8080/purchase").withSelfRel());
+        model.add(Link.of("http://broker:8080/getAll").withRel("browse"));
+
+        return ResponseEntity.ok(model);
     }
 
     private int reserveItems(ArrayList<ShopItem> items) {
