@@ -1,62 +1,85 @@
 import { useState, ReactNode } from 'react';
 import ShopItem from '../interfaces/ShopItem';
 import { CartContext } from './cart';
-import BrokerService from '../api/BrokerService';
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<Map<number, ShopItem[]>>(new Map());
 
   const addToCart = (shopItem: ShopItem) => {
-    if (items.has(shopItem.item.id)) {
-      const itemMap = items.get(shopItem.item.id) ?? [];
-      itemMap.push(shopItem);
-      setItems(new Map(items.set(shopItem.item.id, itemMap)));
-    } else {
-      setItems(new Map(items.set(shopItem.item.id, [shopItem])));
-    }
+    setItems((prev) => {
+      const newCart = new Map(prev);
+
+      const itemsList = [...(newCart.get(shopItem.shopId) ?? [])];
+      const itemIndex = itemsList.findIndex(
+        (item) => item.item.id === shopItem.item.id
+      );
+
+      if (itemIndex > -1) {
+        const existingItem = itemsList[itemIndex];
+        itemsList[itemIndex] = {
+          ...existingItem,
+          quantity: existingItem.quantity + 1,
+        };
+      } else {
+        itemsList.push({ ...shopItem, quantity: 1 });
+      }
+
+      newCart.set(shopItem.shopId, itemsList);
+      return newCart;
+    });
   };
 
   const clearCart = () => setItems(new Map());
 
-  const removeFromCart = (id: number) => {
-    const updatedCart = new Map(items);
+  const removeFromCart = (shopItem: ShopItem) => {
+    setItems((prev) => {
+      const updatedCart = new Map(prev);
+      const itemList = [...(updatedCart.get(shopItem.shopId) ?? [])];
 
-    updatedCart.delete(id);
-    setItems(updatedCart);
+      const newItemList = itemList.filter(
+        (item) => item.item.id !== shopItem.item.id
+      );
+
+      if (newItemList.length === 0) {
+        updatedCart.delete(shopItem.shopId);
+      } else {
+        updatedCart.set(shopItem.shopId, newItemList);
+      }
+
+      return updatedCart;
+    });
   };
 
-  const decrementProduct = (id: number) => {
-    const updatedCart = new Map(items);
-    const shopItems = updatedCart.get(id) ?? [];
+  const decrementProduct = (shopItem: ShopItem) => {
+    setItems((prev) => {
+      const updatedCart = new Map(prev);
 
-    const dearestIndex = shopItems.reduce(
-      (highestIndex, currentItem, currentIndex, array) => {
-        return currentItem.item.price > array[highestIndex].item.price
-          ? currentIndex
-          : highestIndex;
-      },
-      0
-    );
+      const itemsList = [...(updatedCart.get(shopItem.shopId) ?? [])];
+      const itemIndex = itemsList.findIndex(
+        (item) => item.item.id === shopItem.item.id
+      );
 
-    shopItems.splice(dearestIndex, 1);
-    if (shopItems.length === 0) {
-      updatedCart.delete(id);
-    } else {
-      updatedCart.set(id, shopItems);
-    }
-    setItems(updatedCart);
+      const existingItem = itemsList[itemIndex];
+      itemsList[itemIndex] = {
+        ...existingItem,
+        quantity: existingItem.quantity - 1,
+      };
+
+      if (itemsList[itemIndex].quantity === 0) {
+        itemsList.splice(itemIndex, 1);
+      }
+
+      if (itemsList.length === 0) {
+        updatedCart.delete(shopItem.shopId);
+      } else {
+        updatedCart.set(shopItem.shopId, itemsList);
+      }
+
+      return updatedCart;
+    });
   };
 
-  const incrementProduct = async (id: number) => {
-    const itemsUnderId = await BrokerService.getItem(id);
-
-    const cheapestItem = itemsUnderId.reduce(
-      (lowest: ShopItem, current: ShopItem) =>
-        current.item.price < lowest.item.price ? current : lowest
-    );
-
-    addToCart(cheapestItem);
-  };
+  const incrementProduct = addToCart;
 
   return (
     <CartContext.Provider

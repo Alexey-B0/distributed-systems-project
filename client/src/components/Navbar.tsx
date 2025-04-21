@@ -17,6 +17,20 @@ export const Navbar = () => {
   const { items } = useCart();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const sizeofCart: () => number = () => {
+    const itemIterator = items.values();
+    let runningTotal = 0;
+
+    for (let i = 0; i < items.size; i++) {
+      const valueTotal =
+        itemIterator
+          .next()
+          .value?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+      runningTotal += valueTotal;
+    }
+    return runningTotal;
+  };
   return (
     <AppBar position="static">
       <Toolbar>
@@ -58,7 +72,7 @@ export const Navbar = () => {
             color="inherit"
             onClick={() => navigate('/cart')}
           >
-            <Badge badgeContent={items.size} color="secondary">
+            <Badge badgeContent={sizeofCart()} color="secondary">
               <ShoppingCartIcon />
             </Badge>
           </IconButton>

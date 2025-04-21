@@ -1,16 +1,4 @@
-import {
-  Box,
-  Typography,
-  List,
-  ListItem,
-  ListItemText,
-  Button,
-  Grid,
-  CircularProgress,
-  IconButton,
-} from '@mui/material';
-import RemoveIcon from '@mui/icons-material/Remove';
-import AddIcon from '@mui/icons-material/Add';
+import { Box, Typography, Button, Grid, CircularProgress } from '@mui/material';
 import BrokerService from '../api/BrokerService';
 import { useCart } from '../hooks/useCart';
 import { Navbar } from '../components/Navbar';
@@ -18,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { BrokerError } from '../errors/BrokerError';
+import CartItemGroup from '../components/CartItemGroup';
 
 const Cart = () => {
   const {
@@ -39,7 +28,10 @@ const Cart = () => {
       const valueTotal =
         itemIterator
           .next()
-          .value?.reduce((sum, item) => sum + item.item.price, 0) ?? 0;
+          .value?.reduce(
+            (sum, item) => sum + item.item.price * item.quantity,
+            0
+          ) ?? 0;
       runningTotal += valueTotal;
     }
     return runningTotal;
@@ -79,43 +71,13 @@ const Cart = () => {
           <Typography>Your cart is empty.</Typography>
         ) : (
           <>
-            <List>
-              {Array.from(items.values()).map((shopItems, index) => (
-                <ListItem key={index} divider>
-                  <ListItemText
-                    primary={shopItems[0].item.name}
-                    secondary={
-                      `€${shopItems.reduce((sum, item) => sum + item.item.price, 0).toFixed(2)} ` +
-                      '...' +
-                      ` quantity: ${shopItems.length}`
-                    }
-                  />
-                  <IconButton
-                    color="primary"
-                    onClick={() => decrementProduct(shopItems[0].item.id)}
-                    disabled={isLoading}
-                    sx={{ border: '1px solid', borderRadius: '50%', mr: 1 }}
-                  >
-                    <RemoveIcon />
-                  </IconButton>
-                  <Button
-                    variant="outlined"
-                    onClick={() => removeFromCart(shopItems[0].item.id)}
-                    disabled={isLoading}
-                  >
-                    Remove Item
-                  </Button>
-                  <IconButton
-                    color="primary"
-                    onClick={() => incrementProduct(shopItems[0].item.id)}
-                    disabled={isLoading}
-                    sx={{ border: '1px solid', borderRadius: '50%', ml: 1 }}
-                  >
-                    <AddIcon />
-                  </IconButton>
-                </ListItem>
-              ))}
-            </List>
+            <CartItemGroup
+              items={items}
+              isLoading={isLoading}
+              removeFromCart={removeFromCart}
+              decrementProduct={decrementProduct}
+              incrementProduct={incrementProduct}
+            />
 
             <Typography variant="h6" sx={{ mt: 2 }}>
               Total: €{total().toFixed(2)}

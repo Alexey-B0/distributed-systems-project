@@ -5,9 +5,9 @@ type CartContextType = {
   items: Map<number, ShopItem[]>;
   addToCart: (item: ShopItem) => void;
   clearCart: () => void;
-  removeFromCart: (id: number) => void;
-  decrementProduct: (id: number) => void;
-  incrementProduct: (id: number) => void;
+  removeFromCart: (item: ShopItem) => void;
+  decrementProduct: (item: ShopItem) => void;
+  incrementProduct: (item: ShopItem) => void;
 };
 
 export const CartContext = createContext<CartContextType | undefined>(
