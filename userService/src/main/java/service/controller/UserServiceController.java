@@ -1,5 +1,7 @@
 package service.controller;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,10 +21,12 @@ public class UserServiceController {
 
     @PostMapping("/addUser")
     public ResponseEntity<User> addUser(@RequestBody User user) {
-        service.addUser(user.getUsername(), user.getPassword());
-
-        // A failed user addition will throw an exception, that will be handled by broker
-        return ResponseEntity.ok(user);
+        try {
+            service.addUser(user.getUsername(), user.getPassword());
+            return ResponseEntity.ok(user);
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
 
     @PostMapping("/verifyUser")
