@@ -45,9 +45,8 @@ const Cart = () => {
 
     setIsLoading(true);
     try {
-      const response = await BrokerService.purchaseItems(
-        Array.from(items.values(), ([value]) => value)
-      );
+      const shopItemsArray = Array.from(items.values()).flat();
+      const response = await BrokerService.purchaseItems(shopItemsArray);
       alert(response?.data?.message ?? 'Purchase successful!');
       clearCart();
     } catch (error) {
