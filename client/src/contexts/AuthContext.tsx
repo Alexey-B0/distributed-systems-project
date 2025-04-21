@@ -2,7 +2,7 @@ import { ReactNode, useState } from 'react';
 import { AuthContext, AuthContextType } from './auth';
 import User from '../interfaces/User';
 import BrokerService from '../api/BrokerService';
-import axios from 'axios';
+import { parseAxiosError } from '../errors/parseAxiosError';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -10,30 +10,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (username: string, password: string) => {
     try {
       const res = await BrokerService.verifyUser({ username, password });
-      if (res.status === 200) {
-        setUser({ username });
-      }
+
+      setUser({ username });
       return res;
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        return error.response;
-      }
-      return null;
+      throw parseAxiosError(error, 'login');
     }
   };
 
   const createUser = async (username: string, password: string) => {
     try {
       const res = await BrokerService.addUser({ username, password });
-      if (res.status === 200) {
-        setUser({ username });
-      }
+      setUser({ username });
       return res;
     } catch (error) {
-      if (axios.isAxiosError(error) && error.response) {
-        return error.response;
-      }
-      return null;
+      throw parseAxiosError(error, 'login');
     }
   };
 

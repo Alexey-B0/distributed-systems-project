@@ -58,7 +58,7 @@ export const Navbar = () => {
             color="inherit"
             onClick={() => navigate('/cart')}
           >
-            <Badge badgeContent={items.length} color="secondary">
+            <Badge badgeContent={items.size} color="secondary">
               <ShoppingCartIcon />
             </Badge>
           </IconButton>
