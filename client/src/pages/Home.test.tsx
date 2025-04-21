@@ -20,7 +20,7 @@ jest.mock('../hooks/useAuth', () => ({
   }),
 }));
 
-describe('Home Component', () => {
+describe('Home', () => {
   it('renders the Navbar component', () => {
     render(
       <MemoryRouter>

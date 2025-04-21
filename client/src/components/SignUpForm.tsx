@@ -59,6 +59,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       <TextField
         label="Password"
         type="password"
+        data-testid="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         fullWidth
@@ -69,6 +70,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       <TextField
         label="Confirm Password"
         type="password"
+        data-testid="confirm_password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         fullWidth
