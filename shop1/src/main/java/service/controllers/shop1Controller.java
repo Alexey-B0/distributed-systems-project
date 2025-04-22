@@ -24,7 +24,7 @@ import service.core.ShopItem;
 @RestController
 @RequestMapping(value="/shop")
 @CrossOrigin(origins="${frontend.url}")
-public class shop1Controller {
+public class Shop1Controller {
 
     @Autowired
     private Shop shop1;
