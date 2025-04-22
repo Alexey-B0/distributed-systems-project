@@ -48,6 +48,11 @@ const ItemContainer = ({
       BrokerService.getItem(shopItem.item.id)
         .then((res) => {
           setSpecifiedItems(res);
+          res.forEach((shopItem) => {
+            const key = `totalStock-${shopItem.shopId}-${shopItem.item.id}`;
+            sessionStorage.removeItem(key);
+            sessionStorage.setItem(key, String(shopItem.quantity));
+          });
         })
         .catch(console.error)
         .finally(() => setLoading(false));

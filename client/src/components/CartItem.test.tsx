@@ -6,7 +6,7 @@ describe('CartItem', () => {
   const itemA: ShopItem = {
     item: { id: 1, name: 'Apple', price: 10 },
     shopId: 1,
-    quantity: 2,
+    quantity: 4,
   };
   const itemB: ShopItem = {
     item: { id: 2, name: 'Banana', price: 5 },
@@ -27,6 +27,8 @@ describe('CartItem', () => {
   });
 
   it('renders each item name and its secondary text', () => {
+    sessionStorage.setItem('totalStock-1-1', '10');
+    sessionStorage.setItem('totalStock-1-2', '10');
     render(
       <CartItem
         shopEntry={shopEntry}
@@ -40,11 +42,14 @@ describe('CartItem', () => {
     expect(screen.getByText('Apple')).toBeInTheDocument();
     expect(screen.getByText('Banana')).toBeInTheDocument();
 
-    expect(screen.getByText('€10 ... quantity: 2')).toBeInTheDocument();
+    expect(screen.getByText('€10 ... quantity: 4')).toBeInTheDocument();
     expect(screen.getByText('€5 ... quantity: 3')).toBeInTheDocument();
+    sessionStorage.clear();
   });
 
   it('calls the correct callbacks when buttons are clicked', () => {
+    sessionStorage.setItem('totalStock-1-1', '10');
+    sessionStorage.setItem('totalStock-1-2', '10');
     render(
       <CartItem
         shopEntry={shopEntry}
@@ -76,6 +81,7 @@ describe('CartItem', () => {
 
     fireEvent.click(incB);
     expect(incrementProduct).toHaveBeenCalledWith(itemB);
+    sessionStorage.clear();
   });
 
   it('disables all buttons when isLoading is true', () => {
