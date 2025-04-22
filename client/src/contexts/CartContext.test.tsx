@@ -2,6 +2,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { useCart } from '../hooks/useCart';
 import { CartProvider } from './CartContext';
 
+jest.mock('../api/BrokerService');
+
+const mockUser = {
+  username: 'Bob',
+};
+
 const Capture = () => {
   const {
     items,
@@ -47,7 +53,13 @@ const Capture = () => {
       >
         Remove Foo from Cart
       </button>
-      <button onClick={clearCart}>Clear Cart</button>
+      <button
+        onClick={() => {
+          clearCart(mockUser);
+        }}
+      >
+        Clear Cart
+      </button>
       <button
         onClick={() =>
           decrementProduct({

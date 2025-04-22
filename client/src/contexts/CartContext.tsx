@@ -1,9 +1,18 @@
 import { useState, ReactNode } from 'react';
 import ShopItem from '../interfaces/ShopItem';
 import { CartContext } from './cart';
+import BrokerService from '../api/BrokerService';
+import User from '../interfaces/User';
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<Map<number, ShopItem[]>>(new Map());
+
+  // TODO:
+  // Implmented clearing the cart by calling api
+  // ?? Where to putAddToCart ??
+  // ?? Where to put removeFromCart ??
+  // ?? Where to put getCart if it is even needed ?? UseEffect on page load? So every time a user logs in, the cart is fetched from the server?
+  // Upon cart update? so new cart is in line what is in database? Too much work
 
   const addToCart = (shopItem: ShopItem) => {
     setItems((prev) => {
@@ -29,7 +38,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const clearCart = () => setItems(new Map());
+  const clearCart = async (user: User | null) => {
+    if (user) {
+      setItems(new Map());
+      await BrokerService.emptyCart(user);
+    }
+  };
 
   const removeFromCart = (shopItem: ShopItem) => {
     setItems((prev) => {

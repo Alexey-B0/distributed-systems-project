@@ -8,6 +8,8 @@ jest.mock('./api');
 
 const mockGet = API.get as jest.Mock;
 const mockPost = API.post as jest.Mock;
+const mockPut = API.put as jest.Mock;
+const mockDelete = API.delete as jest.Mock;
 
 const mockItem = {
   id: 1,
@@ -21,6 +23,10 @@ const mockShopItem = {
   quantity: 10,
 };
 
+const mockUser: User = {
+  username: 'Bob',
+};
+
 const mockRoot = {
   _links: {
     browseItems: { href: '/items' },
@@ -28,6 +34,10 @@ const mockRoot = {
     getItem: { href: '/items/{itemId}' },
     addUser: { href: '/users' },
     verifyUser: { href: '/verify' },
+    addToCart: { href: '/addToCart/{userId}' },
+    removeFromCart: { href: '/removeFromCart/{userId}' },
+    getCart: { href: '/getCart/{userId}' },
+    emptyCart: { href: '/emptyCart/{userId}' },
   },
 };
 
@@ -37,7 +47,7 @@ beforeEach(() => {
     if (url === '') {
       return Promise.resolve({ data: mockRoot });
     }
-    if (url.startsWith('/items')) {
+    if (url.startsWith('/items') || url.startsWith('/getCart')) {
       return Promise.resolve({
         data: {
           _embedded: {
@@ -50,6 +60,8 @@ beforeEach(() => {
   });
 
   mockPost.mockResolvedValue({ data: { success: true } });
+  mockPut.mockResolvedValue({ data: { success: true } });
+  mockDelete.mockResolvedValue({ data: { success: true } });
 });
 
 describe('BrokerService', () => {
@@ -113,5 +125,26 @@ describe('BrokerService', () => {
     mockGet.mockRejectedValueOnce(axiosError);
 
     await expect(BrokerService.getAll()).rejects.toThrow('Server exploded');
+  });
+
+  it('adds an item to the cart', async () => {
+    await BrokerService.addToCart(mockShopItem, mockUser);
+    expect(mockPost).toHaveBeenCalledWith('/addToCart/Bob', mockShopItem);
+  });
+
+  it('removes an item from the cart', async () => {
+    await BrokerService.removeFromCart(mockShopItem, mockUser);
+    expect(mockPut).toHaveBeenCalledWith('/removeFromCart/Bob', mockShopItem);
+  });
+
+  it('gets the user cart', async () => {
+    const cart = await BrokerService.getCart(mockUser);
+    expect(cart).toEqual([mockShopItem]);
+    expect(mockGet).toHaveBeenCalledWith('/getCart/Bob');
+  });
+
+  it('empties the user cart', async () => {
+    await BrokerService.emptyCart(mockUser);
+    expect(mockDelete).toHaveBeenCalledWith('/emptyCart/Bob');
   });
 });
