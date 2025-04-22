@@ -89,13 +89,13 @@ public class Shop1Controller {
             .build();
     }
 
-    private String getHost() {
-        try {
-            InetAddress host = InetAddress.getLocalHost();
-            return "%s:%d".formatted(host.getHostAddress(), serverPort);
-        } catch (UnknownHostException unknownHostException) {
-            unknownHostException.printStackTrace();
-            return "unknown:0";
-        }
-    }
+    // private String getHost() {
+    //     try {
+    //         InetAddress host = InetAddress.getLocalHost();
+    //         return "%s:%d".formatted(host.getHostAddress(), serverPort);
+    //     } catch (UnknownHostException unknownHostException) {
+    //         unknownHostException.printStackTrace();
+    //         return "unknown:0";
+    //     }
+    // }
 }
