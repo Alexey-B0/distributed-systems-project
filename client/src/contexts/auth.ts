@@ -4,12 +4,15 @@ import { AxiosResponse } from 'axios';
 
 export type AuthContextType = {
   user: User | null;
-  login: (username: string, password: string) => Promise<AxiosResponse | null>;
+  login: (
+    username: string,
+    password: string
+  ) => Promise<AxiosResponse | undefined>;
   logout: () => void;
   createUser: (
     username: string,
     password: string
-  ) => Promise<AxiosResponse | null>;
+  ) => Promise<AxiosResponse | undefined>;
 };
 
 export const AuthContext = createContext<AuthContextType | undefined>(

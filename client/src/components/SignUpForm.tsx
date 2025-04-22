@@ -1,6 +1,7 @@
 import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
 import { useAuth } from '../hooks/useAuth';
+import { BrokerError } from '../errors/BrokerError';
 
 const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
   const [username, setUsername] = useState('');
@@ -11,28 +12,27 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
+    setError('');
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
-    const response = await createUser(username, password);
 
-    if (!response) {
-      alert('A network error has occured, please check your connection');
-      return;
+    try {
+      const response = await createUser(username, password);
+      alert(response?.data?.message ?? 'User created successfully!');
+      setUsername('');
+      setPassword('');
+      setConfirmPassword('');
+    } catch (error) {
+      if (error instanceof BrokerError) {
+        if (error.statusCode === 404) {
+          setError(error.message);
+        } else {
+          alert(error.message);
+        }
+      }
     }
-
-    if (response?.status === 200) {
-      alert('User created successfully!');
-    } else
-      alert(
-        'We are experiencing some difficluties on our end. Please try again later'
-      );
-
-    setError('');
-    setUsername('');
-    setPassword('');
-    setConfirmPassword('');
   };
 
   return (
@@ -59,6 +59,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       <TextField
         label="Password"
         type="password"
+        data-testid="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         fullWidth
@@ -69,6 +70,7 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       <TextField
         label="Confirm Password"
         type="password"
+        data-testid="confirm_password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
         fullWidth

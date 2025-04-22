@@ -30,7 +30,7 @@ const ItemContainer = ({
     e.stopPropagation();
     if (shopItem?.item.id) {
       const res = await BrokerService.getItem(shopItem.item.id);
-      const items = res.data;
+      const items = res;
 
       if (items.length > 0) {
         const cheapestItem = items.reduce(
@@ -47,7 +47,7 @@ const ItemContainer = ({
       setLoading(true);
       BrokerService.getItem(shopItem.item.id)
         .then((res) => {
-          setSpecifiedItems(res.data);
+          setSpecifiedItems(res);
         })
         .catch(console.error)
         .finally(() => setLoading(false));

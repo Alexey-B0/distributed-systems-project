@@ -1,26 +1,41 @@
-import {
-  Box,
-  Typography,
-  List,
-  ListItem,
-  ListItemText,
-  Button,
-  Grid,
-  CircularProgress,
-} from '@mui/material';
+import { Box, Typography, Button, Grid, CircularProgress } from '@mui/material';
 import BrokerService from '../api/BrokerService';
 import { useCart } from '../hooks/useCart';
 import { Navbar } from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { BrokerError } from '../errors/BrokerError';
+import CartItemGroup from '../components/CartItemGroup';
 
 const Cart = () => {
-  const { items, clearCart, removeFromCart } = useCart();
+  const {
+    items,
+    clearCart,
+    removeFromCart,
+    decrementProduct,
+    incrementProduct,
+  } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const total = items.reduce((sum, item) => sum + item.item.price, 0);
   const [isLoading, setIsLoading] = useState(false);
+
+  const total = () => {
+    const itemIterator = items.values();
+    let runningTotal = 0;
+
+    for (let i = 0; i < items.size; i++) {
+      const valueTotal =
+        itemIterator
+          .next()
+          .value?.reduce(
+            (sum, item) => sum + item.item.price * item.quantity,
+            0
+          ) ?? 0;
+      runningTotal += valueTotal;
+    }
+    return runningTotal;
+  };
 
   const onPurchase = async () => {
     if (!user) {
@@ -29,21 +44,17 @@ const Cart = () => {
     }
 
     setIsLoading(true);
-
-    const response = await BrokerService.purchaseItems(items);
-
-    if (!response) {
-      alert('A network error has occured, please check your connection');
-      return;
-    }
-
-    if (response.status === 200) {
+    try {
+      const shopItemsArray = Array.from(items.values()).flat();
+      const response = await BrokerService.purchaseItems(shopItemsArray);
+      alert(response?.data?.message ?? 'Purchase successful!');
       clearCart();
-      alert('Purchase successful!');
-    } else {
-      alert(
-        'We are experiencing some difficluties on our end. Please try again later'
-      );
+    } catch (error) {
+      if (error instanceof BrokerError) {
+        alert(error.message || 'Purchase failed, please try again');
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -55,30 +66,20 @@ const Cart = () => {
           My Cart
         </Typography>
 
-        {items.length === 0 ? (
+        {items.size === 0 ? (
           <Typography>Your cart is empty.</Typography>
         ) : (
           <>
-            <List>
-              {items.map((shopItem, idx) => (
-                <ListItem key={idx} divider>
-                  <ListItemText
-                    primary={shopItem.item.name}
-                    secondary={`€${shopItem.item.price.toFixed(2)}`}
-                  />
-                  <Button
-                    variant="outlined"
-                    onClick={() => removeFromCart(shopItem)}
-                    disabled={isLoading}
-                  >
-                    Remove Item
-                  </Button>
-                </ListItem>
-              ))}
-            </List>
+            <CartItemGroup
+              items={items}
+              isLoading={isLoading}
+              removeFromCart={removeFromCart}
+              decrementProduct={decrementProduct}
+              incrementProduct={incrementProduct}
+            />
 
             <Typography variant="h6" sx={{ mt: 2 }}>
-              Total: €{total.toFixed(2)}
+              Total: €{total().toFixed(2)}
             </Typography>
 
             <Grid container spacing={2} sx={{ mt: 2 }}>

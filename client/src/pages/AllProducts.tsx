@@ -4,6 +4,7 @@ import ShopItem from '../interfaces/ShopItem';
 import BrokerService from '../api/BrokerService';
 import { Box, Grid } from '@mui/material';
 import ItemContainer from '../components/ItemContainer';
+import { BrokerError } from '../errors/BrokerError';
 
 const AllProducts = () => {
   const [shopItems, setShopItems] = useState<ShopItem[]>([]);
@@ -15,9 +16,18 @@ const AllProducts = () => {
     };
 
   useEffect(() => {
-    BrokerService.getAll()
-      .then((res) => setShopItems(res.data))
-      .catch(console.error);
+    const fetchItems = async () => {
+      try {
+        const response = await BrokerService.getAll();
+        setShopItems(response);
+      } catch (error) {
+        if (error instanceof BrokerError) {
+          alert('A network error has occurred, please check your connection');
+        }
+      }
+    };
+
+    fetchItems();
   }, []);
 
   return (

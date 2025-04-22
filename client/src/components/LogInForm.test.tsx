@@ -1,155 +1,108 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
 import LoginForm from './LogInForm';
+import { useAuth } from '../hooks/useAuth';
+import { BrokerError } from '../errors/BrokerError';
+
+jest.mock('../hooks/useAuth');
 
 const mockLogin = jest.fn();
 
-jest.mock('../api/BrokerService', () => ({
-  getUser: jest.fn(),
-}));
+beforeEach(() => {
+  jest.clearAllMocks();
 
-jest.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({
-    createUser: jest.fn(),
+  (useAuth as jest.Mock).mockReturnValue({
     login: mockLogin,
-    logout: jest.fn(),
-    user: [],
-  }),
-}));
+  });
+});
 
-const renderWithTheme = (ui: React.ReactElement) =>
-  render(<ThemeProvider theme={createTheme()}>{ui}</ThemeProvider>);
+const setup = (onSwitchToSignUp = jest.fn()) => {
+  render(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
+  return { onSwitchToSignUp };
+};
 
 describe('LoginForm', () => {
-  let onSwitchToSignUp: jest.Mock;
+  it('renders the form inputs and button', () => {
+    setup();
 
-  beforeEach(() => {
-    onSwitchToSignUp = jest.fn();
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    jest.restoreAllMocks();
-  });
-
-  it('renders all fields and links', () => {
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-
-    expect(
-      screen.getByRole('heading', { name: /log in/i })
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('textbox', { name: /username/i })
-    ).toBeInTheDocument();
-
+    expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-
     expect(screen.getByRole('button', { name: /log in/i })).toBeInTheDocument();
-
-    expect(screen.getByText(/forgot password\?/i)).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('button', { name: /sign up/i })
-    ).toBeInTheDocument();
   });
 
-  it('updates inputs on change', () => {
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
+  it('calls login and alerts on success', async () => {
+    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+    mockLogin.mockResolvedValueOnce({ data: { message: 'Welcome back!' } });
 
-    fireEvent.change(user, { target: { value: 'alice' } });
-    fireEvent.change(pass, { target: { value: 'hunter2' } });
+    setup();
 
-    expect((user as HTMLInputElement).value).toBe('alice');
-    expect((pass as HTMLInputElement).value).toBe('hunter2');
+    fireEvent.change(screen.getByLabelText(/username/i), {
+      target: { value: 'testuser' },
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'testpass' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /log in/i }));
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith('testuser', 'testpass');
+      expect(alertSpy).toHaveBeenCalledWith('Welcome back!');
+    });
+
+    alertSpy.mockRestore();
   });
 
-  it('alerts on successful login', async () => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
+  it('displays error message if user not found (404)', async () => {
+    mockLogin.mockRejectedValueOnce(new BrokerError('User not found', 404));
 
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
+    setup();
 
-    mockLogin.mockResolvedValueOnce({ status: 200 });
+    fireEvent.change(screen.getByLabelText(/username/i), {
+      target: { value: 'wronguser' },
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'wrongpass' },
+    });
 
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
-    const submit = screen.getByRole('button', { name: /log in/i });
+    fireEvent.click(screen.getByRole('button', { name: /log in/i }));
 
-    fireEvent.change(user, { target: { value: 'bob' } });
-    fireEvent.change(pass, { target: { value: 'secret' } });
-    fireEvent.click(submit);
-
-    await screen.findByRole('button', { name: /log in/i }); // awaiting for form to re-render
-
-    expect(window.alert).toHaveBeenCalledWith('Sign in successful!');
-  });
-
-  it('calls onSwitchToSignUp when "Sign Up" is clicked', () => {
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-    const signUpBtn = screen.getByRole('button', { name: /sign up/i });
-    fireEvent.click(signUpBtn);
-    expect(onSwitchToSignUp).toHaveBeenCalledTimes(1);
-  });
-
-  it('creates alert when getting user response is bad', () => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-    mockLogin.mockResolvedValueOnce({ status: 500 });
-
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
-    const submit = screen.getByRole('button', { name: /log in/i });
-
-    fireEvent.change(user, { target: { value: 'bob' } });
-    fireEvent.change(pass, { target: { value: 'secret' } });
-    fireEvent.click(submit);
-
-    return waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        'We are experiencing some difficluties on our end. Please try again later'
-      );
+    await waitFor(() => {
+      expect(
+        screen.getByText(/user not found, please enter the data again/i)
+      ).toBeInTheDocument();
     });
   });
 
-  it('creates alert when getting user response is undefined', () => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-    mockLogin.mockResolvedValueOnce(undefined);
+  it('alerts on any other login error', async () => {
+    const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
+    mockLogin.mockRejectedValueOnce(
+      new BrokerError('Internal server error', 500)
+    );
 
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
-    const submit = screen.getByRole('button', { name: /log in/i });
+    setup();
 
-    fireEvent.change(user, { target: { value: 'bob' } });
-    fireEvent.change(pass, { target: { value: 'secret' } });
-    fireEvent.click(submit);
-
-    return waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        'A network error has occured, please check your connection'
-      );
+    fireEvent.change(screen.getByLabelText(/username/i), {
+      target: { value: 'someone' },
     });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: 'wrong' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /log in/i }));
+
+    await waitFor(() => {
+      expect(alertSpy).toHaveBeenCalledWith('Internal server error');
+    });
+
+    alertSpy.mockRestore();
   });
 
-  it('creates alert when getting user return not found', () => {
-    jest.spyOn(window, 'alert').mockImplementation(() => {});
-    renderWithTheme(<LoginForm onSwitchToSignUp={onSwitchToSignUp} />);
-    mockLogin.mockResolvedValueOnce({ status: 404 });
+  it('calls onSwitchToSignUp when clicking "Sign Up"', () => {
+    const onSwitch = jest.fn();
+    setup(onSwitch);
 
-    const user = screen.getByRole('textbox', { name: /username/i });
-    const pass = screen.getByLabelText(/password/i);
-    const submit = screen.getByRole('button', { name: /log in/i });
+    fireEvent.click(screen.getByText(/sign up/i));
 
-    fireEvent.change(user, { target: { value: 'bob' } });
-    fireEvent.change(pass, { target: { value: 'secret' } });
-    fireEvent.click(submit);
-
-    return waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        'User not found, please enter the data again'
-      );
-    });
+    expect(onSwitch).toHaveBeenCalled();
   });
 });

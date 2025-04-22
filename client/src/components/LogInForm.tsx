@@ -1,6 +1,7 @@
 import { SyntheticEvent, useState } from 'react';
 import { TextField, Button, Typography, Link, Box } from '@mui/material';
 import { useAuth } from '../hooks/useAuth';
+import { BrokerError } from '../errors/BrokerError';
 
 const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
   const [username, setUsername] = useState('');
@@ -10,24 +11,22 @@ const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
-    const response = await login(username, password);
+    setError('');
 
-    if (!response) {
-      alert('A network error has occured, please check your connection');
-      return;
+    try {
+      const response = await login(username, password);
+      alert(response?.data?.message ?? 'Sign in successful!');
+      setUsername('');
+      setPassword('');
+    } catch (error) {
+      if (error instanceof BrokerError) {
+        if (error.statusCode === 404) {
+          setError('User not found, please enter the data again');
+        } else {
+          alert(error.message);
+        }
+      }
     }
-
-    if (response?.status === 200) {
-      alert('Sign in successful!');
-    } else if (response.status === 404) {
-      setError('User not found, please enter the data again');
-    } else
-      alert(
-        'We are experiencing some difficluties on our end. Please try again later'
-      );
-
-    setUsername('');
-    setPassword('');
   };
 
   return (

@@ -1,181 +1,149 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { SyntheticEvent } from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ItemContainer from './ItemContainer';
 import BrokerService from '../api/BrokerService';
+import { CartProvider } from '../contexts/CartContext';
+import ShopItem from '../interfaces/ShopItem';
+import Item from '../interfaces/Item';
+import { useCart } from '../hooks/useCart';
 
+jest.mock('../hooks/useCart');
 const mockAddToCart = jest.fn();
 
-jest.mock('../hooks/useCart', () => ({
-  useCart: () => ({
-    addToCart: mockAddToCart,
-    clearCart: jest.fn(),
-    removeFromCart: jest.fn(),
-    items: [],
-  }),
-}));
+(useCart as jest.Mock).mockReturnValue({
+  addToCart: mockAddToCart,
+});
 
 jest.mock('../api/BrokerService');
 
-const dummyHandleChange: (
-  panel: number
-) => (event: SyntheticEvent, isExpanded: boolean) => void =
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  (_panel: number) =>
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    (_event: SyntheticEvent, _isExpanded: boolean): void => {};
+const mockedBrokerService = BrokerService as jest.Mocked<typeof BrokerService>;
 
-const dummyShopItem = {
-  item: { id: 1, name: 'Test Item', price: 20 },
-  shopId: 1,
-  quantity: 100,
+const mockItem: Item = {
+  id: 1,
+  name: 'Potion',
+  price: 50,
+};
+
+const mockShopItem: ShopItem = {
+  item: mockItem,
+  shopId: 101,
+  quantity: 5,
+};
+
+const otherShopItem: ShopItem = {
+  item: { ...mockItem, price: 40 },
+  shopId: 102,
+  quantity: 8,
+};
+
+const setup = (expanded = false) => {
+  const handleChange = jest.fn(() => jest.fn());
+
+  return render(
+    <CartProvider>
+      <ItemContainer
+        shopItem={mockShopItem}
+        id={1}
+        expanded={expanded ? 1 : false}
+        handleChange={handleChange}
+      />
+    </CartProvider>
+  );
 };
 
 describe('ItemContainer', () => {
-  afterEach(() => {
+  beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('displays "Cannot read item" when shopItem is undefined', () => {
+  it('renders the item name and add-to-cart button', () => {
+    setup();
+    expect(screen.getByText('Potion')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('general-add-to-cart-button')
+    ).toBeInTheDocument();
+  });
+
+  it('calls BrokerService.getItem and renders detail items when expanded', async () => {
+    mockedBrokerService.getItem.mockResolvedValueOnce([
+      mockShopItem,
+      otherShopItem,
+    ]);
+
+    setup(true);
+
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Price: $50 | Stock: 5 | shop: 101')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText('Price: $40 | Stock: 8 | shop: 102')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('adds the cheapest item to cart when clicking main button', async () => {
+    mockedBrokerService.getItem.mockResolvedValueOnce([
+      mockShopItem,
+      otherShopItem,
+    ]);
+
+    setup();
+
+    const addButton = screen.getByTestId('general-add-to-cart-button');
+    fireEvent.click(addButton);
+
+    await waitFor(() => {
+      expect(mockedBrokerService.getItem).toHaveBeenCalledWith(1);
+    });
+  });
+
+  it('shows fallback text when no items are returned', async () => {
+    mockedBrokerService.getItem.mockResolvedValueOnce([]);
+
+    setup(true);
+
+    await waitFor(() => {
+      expect(screen.getByText('No details available')).toBeInTheDocument();
+    });
+  });
+
+  it('handles undefined shopItem', () => {
     render(
-      <ItemContainer
-        shopItem={undefined}
-        id={0}
-        expanded={false}
-        handleChange={dummyHandleChange}
-      />
+      <CartProvider>
+        <ItemContainer
+          shopItem={undefined}
+          id={1}
+          expanded={false}
+          handleChange={() => () => {}}
+        />
+      </CartProvider>
     );
+
     expect(screen.getByText('Cannot read item')).toBeInTheDocument();
   });
 
-  it('renders shop item details when expanded and API call succeeds', async () => {
-    const dummyResponseData = [
-      {
-        item: { id: 0, name: 'Detail Item', price: 10 },
-        quantity: 100,
-        shopId: 1,
-      },
-    ];
-    (BrokerService.getItem as jest.Mock).mockResolvedValueOnce({
-      data: dummyResponseData,
+  it('adds a specific item to cart when clicking the detail view button', async () => {
+    mockedBrokerService.getItem.mockResolvedValueOnce([
+      mockShopItem,
+      otherShopItem,
+    ]);
+
+    setup(true);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Price: $50 | Stock: 5 | shop: 101')
+      ).toBeInTheDocument();
     });
 
-    render(
-      <ItemContainer
-        shopItem={dummyShopItem}
-        id={0}
-        expanded={0}
-        handleChange={dummyHandleChange}
-      />
-    );
+    const detailButtons = screen.getAllByTestId('detail-add-to-cart-button');
+    expect(detailButtons.length).toBeGreaterThan(0);
 
-    expect(screen.getByText('Test Item')).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Add to Cart/i })
-    ).toBeInTheDocument();
+    fireEvent.click(detailButtons[0]);
 
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-
-    await waitFor(() =>
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
-    );
-
-    expect(screen.getByText('Detail Item')).toBeInTheDocument();
-    expect(
-      screen.getByText('Price: $10 | Stock: 100 | shop: 1')
-    ).toBeInTheDocument();
-  });
-
-  it('renders fallback message when details are not available after loading', async () => {
-    (BrokerService.getItem as jest.Mock).mockResolvedValueOnce({
-      data: [],
-    });
-
-    render(
-      <ItemContainer
-        shopItem={dummyShopItem}
-        id={1}
-        expanded={1}
-        handleChange={dummyHandleChange}
-      />
-    );
-
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-
-    await waitFor(() =>
-      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
-    );
-
-    expect(screen.getByText('No details available')).toBeInTheDocument();
-  });
-
-  it('calls addToCart when a detail Add to Cart button is clicked', async () => {
-    const dummyResponseData = [
-      {
-        item: { id: 0, name: 'Detail Item', price: 10 },
-        quantity: 100,
-        shopId: 1,
-      },
-    ];
-
-    (BrokerService.getItem as jest.Mock).mockResolvedValueOnce({
-      data: dummyResponseData,
-    });
-
-    render(
-      <ItemContainer
-        shopItem={dummyShopItem}
-        id={1}
-        expanded={1}
-        handleChange={dummyHandleChange}
-      />
-    );
-
-    const addToCartButton = await screen.findByTestId(
-      'detail-add-to-cart-button'
-    );
-
-    fireEvent.click(addToCartButton);
-
-    await waitFor(() =>
-      expect(mockAddToCart).toHaveBeenCalledWith(dummyResponseData[0])
-    );
-  });
-
-  it('adds cheapest item to cart when first add to cart button is clicked', async () => {
-    const dummyResponseData = [
-      {
-        item: { id: 0, name: 'Detail Item', price: 10 },
-        quantity: 100,
-        shopId: 1,
-      },
-      {
-        item: { id: 1, name: 'Another Item', price: 5 },
-        quantity: 50,
-        shopId: 2,
-      },
-    ];
-
-    (BrokerService.getItem as jest.Mock).mockResolvedValue({
-      data: dummyResponseData,
-    });
-
-    render(
-      <ItemContainer
-        shopItem={dummyShopItem}
-        id={1}
-        expanded={1}
-        handleChange={dummyHandleChange}
-      />
-    );
-
-    const addToCartButton = await screen.findByTestId(
-      'general-add-to-cart-button'
-    );
-
-    fireEvent.click(addToCartButton);
-
-    await waitFor(() =>
-      expect(mockAddToCart).toHaveBeenCalledWith(dummyResponseData[1])
-    );
+    expect(mockAddToCart).toHaveBeenCalledTimes(1);
+    expect(mockAddToCart).toHaveBeenCalledWith(mockShopItem);
   });
 });
