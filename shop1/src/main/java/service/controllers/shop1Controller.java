@@ -24,7 +24,7 @@ import service.core.ShopItem;
 @RestController
 @RequestMapping(value="/shop")
 @CrossOrigin(origins="${frontend.url}")
-public class shop1Controller {
+public class Shop1Controller {
 
     @Autowired
     private Shop shop1;
@@ -89,13 +89,13 @@ public class shop1Controller {
             .build();
     }
 
-    private String getHost() {
-        try {
-            InetAddress host = InetAddress.getLocalHost();
-            return "%s:%d".formatted(host.getHostAddress(), serverPort);
-        } catch (UnknownHostException unknownHostException) {
-            unknownHostException.printStackTrace();
-            return "unknown:0";
-        }
-    }
+    // private String getHost() {
+    //     try {
+    //         InetAddress host = InetAddress.getLocalHost();
+    //         return "%s:%d".formatted(host.getHostAddress(), serverPort);
+    //     } catch (UnknownHostException unknownHostException) {
+    //         unknownHostException.printStackTrace();
+    //         return "unknown:0";
+    //     }
+    // }
 }

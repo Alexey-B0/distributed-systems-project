@@ -1,10 +1,17 @@
 import org.junit.jupiter.api.Test;
 
 import service.core.Item;
+import service.core.ShopItem;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ItemTest {
+
+    @Test
+    void testDefaultConstructor() {
+        Item item = new Item();
+        assertNotNull(item);
+    }
 
     @Test
     public void testItemConstructorAndGetters() {
@@ -46,5 +53,27 @@ public class ItemTest {
         Item item = new Item(1, "Sword", 99.99);
         String notAnItem = "Not an item";
         assertNotEquals(item, notAnItem);
+    }
+
+    @Test
+    public void testItemEqualsDifferentName() {
+        Item item1 = new Item(1, "Potion", 10.0);
+        Item item2 = new Item(1, "Sword", 10.0);
+        assertNotEquals(item1, item2);
+    }
+    
+    @Test
+    public void testItemEqualsDifferentPrice() {
+        Item item1 = new Item(1, "Potion", 10.0);
+        Item item2 = new Item(1, "Potion", 50.0);
+        assertNotEquals(item1, item2);
+    }
+
+    @Test
+    void testToString() {
+        Item item = new Item(1, "Potion", 10.0);
+        String expected = "Item{id=1, name='Potion', price=10.0}";
+
+        assertEquals(expected, item.toString());
     }
 }

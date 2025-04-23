@@ -73,7 +73,6 @@ public class Shop {
                 reservationList.add(itemToReserve);
                 return true;
             }
-            return false;
         }
         return false;
     }
