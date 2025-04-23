@@ -41,10 +41,10 @@ services:
     ports:
       - "8000:8000"
 
-#  shop1:
-#    build: ./shop1
-#    ports:
-#      - "8081:8081"
+  shop1:
+    build: ./shop1
+    ports:
+      - "8081:8081"
 
 volumes:
   postgres_data:
