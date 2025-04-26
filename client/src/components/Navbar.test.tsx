@@ -51,7 +51,10 @@ describe('Navbar', () => {
 
   it('calls logout when logout button is clicked', () => {
     const mockLogout = jest.fn();
-    (useCart as jest.Mock).mockReturnValue({ items: new Map() });
+    (useCart as jest.Mock).mockReturnValue({
+      items: new Map(),
+      clearCart: jest.fn(),
+    });
     (useAuth as jest.Mock).mockReturnValue({
       user: { username: 'johndoe' },
       logout: mockLogout,

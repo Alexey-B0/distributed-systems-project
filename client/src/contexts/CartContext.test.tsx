@@ -1,12 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { useCart } from '../hooks/useCart';
 import { CartProvider } from './CartContext';
+import { AuthProvider } from './AuthContext';
 
 jest.mock('../api/BrokerService');
-
-const mockUser = {
-  username: 'Bob',
-};
 
 const Capture = () => {
   const {
@@ -55,7 +52,7 @@ const Capture = () => {
       </button>
       <button
         onClick={() => {
-          clearCart(mockUser);
+          clearCart();
         }}
       >
         Clear Cart
@@ -91,9 +88,11 @@ const Capture = () => {
 describe('useCart + CartProvider', () => {
   it('add/remove/clear behave correctly', async () => {
     render(
-      <CartProvider>
-        <Capture />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Capture />
+        </CartProvider>
+      </AuthProvider>
     );
 
     expect(screen.getByTestId('cart-items-count')).toHaveTextContent('0');
@@ -125,9 +124,11 @@ describe('useCart + CartProvider', () => {
 
   it('handles decrementing and incrementing quantity correctly', async () => {
     render(
-      <CartProvider>
-        <Capture />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Capture />
+        </CartProvider>
+      </AuthProvider>
     );
 
     fireEvent.click(screen.getByText('Add Foo to Cart'));
