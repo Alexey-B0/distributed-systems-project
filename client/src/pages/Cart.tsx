@@ -48,7 +48,7 @@ const Cart = () => {
       const shopItemsArray = Array.from(items.values()).flat();
       const response = await BrokerService.purchaseItems(shopItemsArray);
       alert(response?.data?.message ?? 'Purchase successful!');
-      clearCart(user);
+      clearCart();
     } catch (error) {
       if (error instanceof BrokerError) {
         alert(error.message || 'Purchase failed, please try again');
@@ -97,7 +97,7 @@ const Cart = () => {
                 <Button
                   variant="outlined"
                   onClick={() => {
-                    clearCart(user);
+                    clearCart();
                   }}
                   disabled={isLoading}
                 >

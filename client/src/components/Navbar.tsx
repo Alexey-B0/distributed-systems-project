@@ -14,7 +14,7 @@ import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 
 export const Navbar = () => {
-  const { items } = useCart();
+  const { items, clearCart } = useCart();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -53,7 +53,13 @@ export const Navbar = () => {
               <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
                 Hello, {user.username}!
               </Typography>
-              <Button color="inherit" onClick={logout}>
+              <Button
+                color="inherit"
+                onClick={() => {
+                  logout();
+                  clearCart();
+                }}
+              >
                 log out
               </Button>
             </>
