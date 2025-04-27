@@ -96,7 +96,9 @@ const Cart = () => {
               <Grid>
                 <Button
                   variant="outlined"
-                  onClick={clearCart}
+                  onClick={() => {
+                    clearCart();
+                  }}
                   disabled={isLoading}
                 >
                   Clear Cart
