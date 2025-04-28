@@ -60,10 +60,6 @@ public class BrokerController {
         }
 
         for (ServiceInstance instance : instances) {
-            System.out.println("Shop instance: " + instance.getUri());
-            System.out.println("uri tostring: " + instance.getUri().toString());
-            System.out.println("Shop instance ID: " + instance.getInstanceId());
-
             String url = instance.getUri().toString() + "/shop/getShopId";
             ResponseEntity<Integer> response = restTemplate.exchange(
                     url,
@@ -255,7 +251,6 @@ public class BrokerController {
 
         for (Map.Entry<Integer, String> entry : SHOP_SERVICES.entrySet()) {
             String url = entry.getValue() + "/getAll";
-            System.out.println("URL: " + url);
 
             ResponseEntity<ArrayList<ShopItem>> response = restTemplate.exchange(
                     url,
@@ -290,16 +285,16 @@ public class BrokerController {
         Map<Integer, String> SHOP_SERVICES = getShopServices();
 
         for (Map.Entry<Integer, String> entry : SHOP_SERVICES.entrySet()) {
-            String url = entry.getValue() + "/get/" + itemId;
+            String url = entry.getValue() + "/getItems/" + itemId;
 
-            ResponseEntity<ArrayList<ShopItem>> response = restTemplate.exchange(
+            ResponseEntity<List<ShopItem>> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,
                     null,
                     new ParameterizedTypeReference<>() {
                     }
             );
-            ArrayList<ShopItem> items = response.getBody();
+            List<ShopItem> items = response.getBody();
 
             for (ShopItem item : items) {
                 if (item.getItem().getId() == itemId) {

@@ -50,6 +50,17 @@ public class Shop {
         return null;
     }
 
+    public List<ShopItem> getItems(int itemID) {
+        List<ShopItemEntity> entityOptional = shopItemRepository.findAllByItemID(itemID);
+
+        return entityOptional.stream()
+                .map(entity -> new ShopItem(
+                        new Item(entity.getItemID(), entity.getItemName(), entity.getItemPrice()),
+                        entity.getShopID(),
+                        entity.getQuantity()))
+                .toList();
+    }
+
     public ShopItem purchaseItem(ShopItem itemToPurchase) {
         int reservationIndex = reservationList.indexOf(itemToPurchase);
         if (reservationIndex == -1) return null;

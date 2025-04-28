@@ -385,14 +385,14 @@ class BrokerControllerTest {
         when(a.getItem()).thenReturn(mock(Item.class));
         when(a.getItem().getId()).thenReturn(99);
         when(restTemplate.exchange(
-                eq("http://s1/shop/get/99"),
+                eq("http://s1/shop/getItems/99"),
                 eq(HttpMethod.GET),
                 isNull(),
                 any(ParameterizedTypeReference.class)))
                 .thenReturn(new ResponseEntity<>(new ArrayList<>(List.of(a)), HttpStatus.OK));
         // s2: returns empty
         when(restTemplate.exchange(
-                eq("http://s2/shop/get/99"),
+                eq("http://s2/shop/getItems/99"),
                 eq(HttpMethod.GET),
                 isNull(),
                 any(ParameterizedTypeReference.class)))

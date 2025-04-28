@@ -16,7 +16,7 @@ public class Cart {
         this.cartItemRepository = cartItemRepository;
     }
 
-    public List<ShopItem> getCart(int userId) {
+    public List<ShopItem>  getCart(int userId) {
         List<CartItemEntity> userCartItemEntities = cartItemRepository.findByUserId(userId);
 
         List<ShopItem> userShopItems = userCartItemEntities.stream().map(

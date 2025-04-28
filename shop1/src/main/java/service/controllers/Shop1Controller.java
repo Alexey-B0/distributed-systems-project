@@ -52,6 +52,19 @@ public class Shop1Controller {
             .build();
     }
 
+    @GetMapping("/getItems/{id}")
+    public ResponseEntity<List<ShopItem>> getItems(@PathVariable int id) {
+        List<ShopItem> items = shop1.getItems(id);
+        if (!items.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body(items);
+        }
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .build();
+    }
+
     @PostMapping("/purchaseItem")
     public ResponseEntity<ShopItem> purchaseItem(@RequestBody ShopItem itemToPurchase) {
         ShopItem purchasedItem = shop1.purchaseItem(itemToPurchase);
