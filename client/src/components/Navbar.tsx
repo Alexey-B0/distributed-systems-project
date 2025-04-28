@@ -1,17 +1,9 @@
-import {
-  AppBar,
-  Toolbar,
-  IconButton,
-  Typography,
-  Stack,
-  Button,
-  Badge,
-} from '@mui/material';
+import {AppBar, Badge, Button, IconButton, Stack, Toolbar, Typography,} from '@mui/material';
 import ShopIcon from '@mui/icons-material/Shop';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { Link, useNavigate } from 'react-router-dom';
-import { useCart } from '../hooks/useCart';
-import { useAuth } from '../hooks/useAuth';
+import {Link, useNavigate} from 'react-router-dom';
+import {useCart} from '../hooks/useCart';
+import {useAuth} from '../hooks/useAuth';
 
 export const Navbar = () => {
   const { items } = useCart();

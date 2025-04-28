@@ -1,9 +1,9 @@
-import { Grid, Paper } from '@mui/material';
+import {Grid, Paper} from '@mui/material';
 
-import { useState } from 'react';
+import {useState} from 'react';
 import LogInForm from '../components/LogInForm';
 import SignUpForm from '../components/SignUpForm';
-import { Navbar } from '../components/Navbar';
+import {Navbar} from '../components/Navbar';
 
 const SignIn = () => {
   const [logIn, setLogin] = useState<boolean>(true);

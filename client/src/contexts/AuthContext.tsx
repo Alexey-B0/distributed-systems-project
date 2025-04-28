@@ -1,8 +1,8 @@
-import { ReactNode, useState } from 'react';
-import { AuthContext, AuthContextType } from './auth';
+import {ReactNode, useState} from 'react';
+import {AuthContext, AuthContextType} from './auth';
 import User from '../interfaces/User';
 import BrokerService from '../api/BrokerService';
-import { parseAxiosError } from '../errors/parseAxiosError';
+import {parseAxiosError} from '../errors/parseAxiosError';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);

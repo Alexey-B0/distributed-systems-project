@@ -1,10 +1,9 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { Navbar } from '../components/Navbar';
-import { BrowserRouter } from 'react-router-dom';
-import { useCart } from '../hooks/useCart';
-import { useAuth } from '../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import {fireEvent, render, screen} from '@testing-library/react';
+import {Navbar} from '../components/Navbar';
+import {BrowserRouter, useNavigate} from 'react-router-dom';
+import {useCart} from '../hooks/useCart';
+import {useAuth} from '../hooks/useAuth';
 
 jest.mock('../hooks/useCart');
 jest.mock('../hooks/useAuth');

@@ -6,14 +6,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import service.Shop;
+import service.controllers.Shop1Controller;
 import service.core.Item;
 import service.core.ShopItem;
-import service.controllers.Shop1Controller;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class Shop1ControllerTest {

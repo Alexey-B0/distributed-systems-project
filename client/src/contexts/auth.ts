@@ -1,6 +1,6 @@
-import { createContext } from 'react';
+import {createContext} from 'react';
 import User from '../interfaces/User';
-import { AxiosResponse } from 'axios';
+import {AxiosResponse} from 'axios';
 
 export type AuthContextType = {
   user: User | null;

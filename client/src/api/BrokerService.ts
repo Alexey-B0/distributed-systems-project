@@ -2,8 +2,8 @@ import API from './api';
 import Link from '../interfaces/Link';
 import ShopItem from '../interfaces/ShopItem';
 import User from '../interfaces/User';
-import { BrokerError } from '../errors/BrokerError';
-import { parseAxiosError } from '../errors/parseAxiosError';
+import {BrokerError} from '../errors/BrokerError';
+import {parseAxiosError} from '../errors/parseAxiosError';
 
 interface RootResource {
   _links: {

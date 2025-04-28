@@ -1,12 +1,11 @@
 package service.Cart;
 
-import java.util.List;
-import java.util.Optional;
-
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 
-import jakarta.transaction.Transactional;
+import java.util.List;
+import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> {
 

@@ -1,6 +1,6 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { useCart } from '../hooks/useCart';
-import { CartProvider } from './CartContext';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {useCart} from '../hooks/useCart';
+import {CartProvider} from './CartContext';
 
 const Capture = () => {
   const {

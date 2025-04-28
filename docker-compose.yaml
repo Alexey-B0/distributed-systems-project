@@ -26,25 +26,40 @@ services:
     volumes:
       - postgres_main_data:/var/lib/postgres/data/
 
+  eureka:
+    build: ./eureka
+    container_name: eureka
+
   broker:
     build: ./broker
+    container_name: broker
     ports:
       - "8080:8080"
+    depends_on:
+      - eureka
 
   userservice:
     build: ./userservice
+    container_name: userservice
     ports:
       - "8090:8090"
+    depends_on:
+      - eureka
 
   frontend:
     build: ./client
     ports:
       - "8000:8000"
+    depends_on:
+      - eureka
 
   shop1:
     build: ./shop1
+    container_name: shop1
     ports:
       - "8081:8081"
+    depends_on:
+      - eureka
 
 volumes:
   postgres_data:

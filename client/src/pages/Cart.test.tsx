@@ -1,10 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import Cart from './Cart';
 import BrokerService from '../api/BrokerService';
-import { useCart } from '../hooks/useCart';
-import { useAuth } from '../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
-import { BrokerError } from '../errors/BrokerError';
+import {useCart} from '../hooks/useCart';
+import {useAuth} from '../hooks/useAuth';
+import {useNavigate} from 'react-router-dom';
+import {BrokerError} from '../errors/BrokerError';
 
 jest.mock('../components/Navbar', () => ({
   Navbar: () => <div data-testid="navbar" />,

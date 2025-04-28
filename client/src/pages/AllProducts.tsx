@@ -1,10 +1,10 @@
-import { SyntheticEvent, useEffect, useState } from 'react';
-import { Navbar } from '../components/Navbar';
+import {SyntheticEvent, useEffect, useState} from 'react';
+import {Navbar} from '../components/Navbar';
 import ShopItem from '../interfaces/ShopItem';
 import BrokerService from '../api/BrokerService';
-import { Box, Grid } from '@mui/material';
+import {Box, Grid} from '@mui/material';
 import ItemContainer from '../components/ItemContainer';
-import { BrokerError } from '../errors/BrokerError';
+import {BrokerError} from '../errors/BrokerError';
 
 const AllProducts = () => {
   const [shopItems, setShopItems] = useState<ShopItem[]>([]);

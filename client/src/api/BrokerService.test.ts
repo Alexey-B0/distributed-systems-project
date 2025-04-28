@@ -1,7 +1,7 @@
 import BrokerService from './BrokerService';
 import API from './api';
-import { BrokerError } from '../errors/BrokerError';
-import { AxiosError } from 'axios';
+import {BrokerError} from '../errors/BrokerError';
+import {AxiosError} from 'axios';
 import User from '../interfaces/User';
 
 jest.mock('./api');

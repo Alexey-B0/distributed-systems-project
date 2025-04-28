@@ -11,5 +11,6 @@
         <module>broker</module>
         <module>shop1</module>
         <module>userService</module>
+        <module>eureka</module>
     </modules>
 </project>

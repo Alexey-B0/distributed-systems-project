@@ -1,10 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import ItemContainer from './ItemContainer';
 import BrokerService from '../api/BrokerService';
-import { CartProvider } from '../contexts/CartContext';
+import {CartProvider} from '../contexts/CartContext';
 import ShopItem from '../interfaces/ShopItem';
 import Item from '../interfaces/Item';
-import { useCart } from '../hooks/useCart';
+import {useCart} from '../hooks/useCart';
 
 jest.mock('../hooks/useCart');
 const mockAddToCart = jest.fn();

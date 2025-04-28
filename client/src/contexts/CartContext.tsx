@@ -1,6 +1,6 @@
-import { useState, ReactNode } from 'react';
+import {ReactNode, useState} from 'react';
 import ShopItem from '../interfaces/ShopItem';
-import { CartContext } from './cart';
+import {CartContext} from './cart';
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<Map<number, ShopItem[]>>(new Map());

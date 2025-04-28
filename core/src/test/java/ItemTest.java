@@ -1,7 +1,5 @@
 import org.junit.jupiter.api.Test;
-
 import service.core.Item;
-import service.core.ShopItem;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { BrokerError } from './BrokerError';
+import {BrokerError} from './BrokerError';
 
 export const parseAxiosError = (
   error: unknown,
