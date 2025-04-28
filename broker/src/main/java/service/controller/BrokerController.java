@@ -93,9 +93,13 @@ public class BrokerController {
         model.add(Link.of(SELF_URL).withSelfRel());
         model.add(Link.of(SELF_URL + "/addUser").withRel("addUser"));
         model.add(Link.of(SELF_URL + "/verifyUser").withRel("verifyUser"));
-        model.add(Link.of(SELF_URL + "/getAll").withRel("browseItems"));
+        model.add(Link.of(SELF_URL + "/getAll").withRel("getAll"));
         model.add(Link.of(SELF_URL + "/get/{itemId}").withRel("getItem"));
         model.add(Link.of(SELF_URL + "/purchase").withRel("purchase"));
+        model.add(Link.of(SELF_URL + "/addToCart/{userId}").withRel("addToCart"));
+        model.add(Link.of(SELF_URL + "/removeFromCart/{userId}").withRel("removeFromCart"));
+        model.add(Link.of(SELF_URL + "/getCart/{userId}").withRel("getCart"));
+        model.add(Link.of(SELF_URL + "/emptyCart/{userId}").withRel("emptyCart"));
 
         return ResponseEntity.ok(model);
     }
