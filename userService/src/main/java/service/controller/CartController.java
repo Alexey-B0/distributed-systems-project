@@ -27,12 +27,12 @@ public class CartController {
     private int serverPort;
 
     @GetMapping("/getCart/{userId}")
-    public ResponseEntity<List<ShopItem>> getCart(@PathVariable int userId) {
+    public ResponseEntity<List<ShopItem>> getCart(@PathVariable String userId) {
         return ResponseEntity.ok(cart.getCart(userId));
     }
 
     @DeleteMapping("/emptyCart/{userId}")
-    public ResponseEntity<Void> emptyCart(@PathVariable int userId) {
+    public ResponseEntity<Void> emptyCart(@PathVariable String userId) {
         if (cart.emptyCart(userId)) {
             return ResponseEntity.ok().build();
         }
@@ -40,7 +40,7 @@ public class CartController {
     } 
 
     @PostMapping("/addToCart/{userId}")
-    public ResponseEntity<Void> addToCart(@PathVariable int userId, @RequestBody ShopItem shopItem) {
+    public ResponseEntity<Void> addToCart(@PathVariable String userId, @RequestBody ShopItem shopItem) {
         if (cart.addToCart(userId, shopItem)) {
             return ResponseEntity.ok().build();
         }
@@ -48,7 +48,7 @@ public class CartController {
     }
 
     @DeleteMapping("removeFromCart/{userId}")
-    public ResponseEntity<Void> removeFromCart(@PathVariable int userId, @RequestBody ShopItem shopItem) {
+    public ResponseEntity<Void> removeFromCart(@PathVariable String userId, @RequestBody ShopItem shopItem) {
         if (cart.removeFromCart(userId, shopItem)) {
             return ResponseEntity.ok().build();
         }

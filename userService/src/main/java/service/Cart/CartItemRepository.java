@@ -10,9 +10,9 @@ import jakarta.transaction.Transactional;
 
 public interface CartItemRepository extends JpaRepository<CartItemEntity, Long> {
 
-    List<CartItemEntity> findByUserId(int userId);
-    Optional<CartItemEntity> findByUserIdAndItemIdAndShopId(int userId, int itemId, int shopId);
+    List<CartItemEntity> findByUserId(String userId);
+    Optional<CartItemEntity> findByUserIdAndItemIdAndShopId(String userId, int itemId, int shopId);
     @Transactional
     @Modifying
-    void deleteByUserId(int userId);
+    void deleteByUserId(String userId);
 }
