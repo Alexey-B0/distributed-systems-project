@@ -79,16 +79,9 @@ public class Shop1Controller {
     }
 
     @PostMapping("/reserveItem")
-    public ResponseEntity<Void> reserveItem(@RequestBody ShopItem itemToReserve) {
+    public ResponseEntity<Boolean> reserveItem(@RequestBody ShopItem itemToReserve) {
         boolean isReserved = shop1.reserveItem(itemToReserve);
-        if (isReserved) {
-            return ResponseEntity
-                .status(HttpStatus.OK)
-                .build();
-        }
-        return ResponseEntity
-            .status(HttpStatus.BAD_REQUEST)
-            .build();
+        return ResponseEntity.ok(isReserved);
     }
 
     @PostMapping("/unreserveItem")

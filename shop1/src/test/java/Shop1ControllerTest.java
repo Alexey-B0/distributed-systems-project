@@ -98,9 +98,9 @@ class Shop1ControllerTest {
 
         when(shop1.reserveItem(input)).thenReturn(true);
 
-        ResponseEntity<Void> resp = controller.reserveItem(input);
+        ResponseEntity<Boolean> resp = controller.reserveItem(input);
 
-        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        assertEquals(true, resp.getBody());
     }
 
     @Test
@@ -110,9 +110,9 @@ class Shop1ControllerTest {
 
         when(shop1.reserveItem(input)).thenReturn(false);
 
-        ResponseEntity<Void> resp = controller.reserveItem(input);
+        ResponseEntity<Boolean> resp = controller.reserveItem(input);
 
-        assertEquals(HttpStatus.BAD_REQUEST, resp.getStatusCode());
+        assertEquals(false, resp.getBody());
     }
 
     @Test

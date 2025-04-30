@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -125,7 +126,7 @@ public class BrokerController {
         }
     }
 
-    @DeleteMapping("/removeFromCart/{userId}")
+    @PutMapping("/removeFromCart/{userId}")
     public ResponseEntity<RepresentationModel<?>> removeFromCart(@RequestBody ShopItem item, @PathVariable String userId) {
         String url = getUserService() + "/removeFromCart/" + userId;
         HttpEntity<ShopItem> requestEntity = new HttpEntity<>(item);
@@ -335,11 +336,17 @@ public class BrokerController {
         int i;
         Map<Integer, String> SHOP_SERVICES = getShopServices();
 
+        System.out.println("Shop services reserve: " + SHOP_SERVICES);
+
         for (i=0; i<items.size(); i++) {
             ShopItem item = items.get(i);
-            String url = SHOP_SERVICES.get(item.getShopId()) + "/reserve";
+            System.out.println("item id: " + item.getItem().getId());
+            System.out.println("item: " + item);
+            String url = SHOP_SERVICES.get(item.getShopId()) + "/reserveItem";
 
-            HttpEntity<Item> requestEntity = new HttpEntity<>(item.getItem());
+            System.out.println("reserve url: " + url);
+
+            HttpEntity<ShopItem> requestEntity = new HttpEntity<>(item);
             ResponseEntity<Boolean> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
@@ -359,10 +366,14 @@ public class BrokerController {
     private void purchaseItems(ArrayList<ShopItem> items) {
         Map<Integer, String> SHOP_SERVICES = getShopServices();
 
-        for (ShopItem item : items) {
-            String url = SHOP_SERVICES.get(item.getShopId()) + "/purchase";
+        System.out.println("Shop services purchase: " + SHOP_SERVICES);
 
-            HttpEntity<Item> requestEntity = new HttpEntity<>(item.getItem());
+        for (ShopItem item : items) {
+            String url = SHOP_SERVICES.get(item.getShopId()) + "/purchaseItem";
+
+            System.out.println("purchase url: " + url);
+
+            HttpEntity<ShopItem> requestEntity = new HttpEntity<>(item);
             restTemplate.exchange(
                     url,
                     HttpMethod.POST,
@@ -376,10 +387,14 @@ public class BrokerController {
     private void cancelReservations(ArrayList<ShopItem> items) {
         Map<Integer, String> SHOP_SERVICES = getShopServices();
 
+        System.out.println("Shop services cancel reserve: " + SHOP_SERVICES);
+
         for (ShopItem item : items) {
             String url = SHOP_SERVICES.get(item.getShopId()) + "/cancelReservation";
 
-            HttpEntity<Item> requestEntity = new HttpEntity<>(item.getItem());
+            System.out.println("cancel reserve url: " + url);
+
+            HttpEntity<ShopItem> requestEntity = new HttpEntity<>(item);
             restTemplate.exchange(
                     url,
                     HttpMethod.POST,

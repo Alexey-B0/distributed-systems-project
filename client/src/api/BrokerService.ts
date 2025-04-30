@@ -50,7 +50,7 @@ class BrokerService {
   public async getAll() {
     try {
       const root = await this.fetchRoot();
-      const browseLink = root?._links['browseItems'];
+      const browseLink = root?._links['getAll'];
 
       if (!browseLink) {
         throw new BrokerError(

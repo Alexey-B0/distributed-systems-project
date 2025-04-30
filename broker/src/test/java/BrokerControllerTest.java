@@ -91,7 +91,7 @@ class BrokerControllerTest {
         RepresentationModel<?> body = resp.getBody();
         assertNotNull(body);
         List<String> rels = body.getLinks().stream().map(Link::getRel).map(LinkRelation::value).toList();
-        assertTrue(rels.containsAll(List.of("self", "addUser", "verifyUser", "browseItems", "getItem", "purchase")));
+        assertTrue(rels.containsAll(List.of("self", "addUser", "verifyUser", "getAll", "getItem", "purchase", "addToCart", "removeFromCart", "getCart", "emptyCart")));
     }
 
     // ===== addToCart / removeFromCart =====

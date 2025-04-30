@@ -15,7 +15,7 @@ public class Shop {
     private final ShopItemRepository shopItemRepository;
 
     private List<ShopItem> reservationList = new ArrayList<>();
-    private int shopID = 22;
+    private int shopID = 1;
 
     public Shop(ShopItemRepository shopItemRepository) {
         this.shopItemRepository = shopItemRepository;
@@ -25,7 +25,7 @@ public class Shop {
     public void init() {
         shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(1, "Luke's Lightweight Laptops", 300), shopID, 50)));
         shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(2, "Fionns's Fabulous Flannels", 60), shopID, 350)));
-        shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(3, "Alexey's Articulated Animalistic Aardvark", 15), 22, 1000)));
+        shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(3, "Alexey's Articulated Animalistic Aardvark", 15), shopID, 1000)));
     }
 
     public List<ShopItem> getAll() {
