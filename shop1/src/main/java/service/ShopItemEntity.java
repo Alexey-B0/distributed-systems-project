@@ -8,7 +8,7 @@ import service.core.Item;
 import service.core.ShopItem;
 
 @Entity
-@Table(name="ShopItems")
+@Table(name="Shop1Items")
 public class ShopItemEntity {
     @Id
     private int itemID;
