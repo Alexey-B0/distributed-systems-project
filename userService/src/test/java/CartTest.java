@@ -28,11 +28,11 @@ public class CartTest {
 
     @Test
     void testGetCartWithSingleItem() {
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(new Item(10, "Item1", 20.0), 22, 2));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(new Item(10, "Item1", 20.0), 22, 2));
 
-        when(mockRepository.findByUserId(1)).thenReturn(List.of(entity1));
+        when(mockRepository.findByUserId("1")).thenReturn(List.of(entity1));
 
-        List<ShopItem> result = cart.getCart(1);
+        List<ShopItem> result = cart.getCart("1");
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getItem().getName()).isEqualTo("Item1");
@@ -40,14 +40,14 @@ public class CartTest {
 
     @Test
     void testGetCartWithMultipleItems() {
-        CartItemEntity entity1 = new CartItemEntity(1, 
+        CartItemEntity entity1 = new CartItemEntity("1", 
         new ShopItem(new Item(10, "Item1", 20.0), 22, 2));
-        CartItemEntity entity2 = new CartItemEntity(1, 
+        CartItemEntity entity2 = new CartItemEntity("1", 
         new ShopItem(new Item(10, "Item2", 10.0), 22, 5));
 
-        when(mockRepository.findByUserId(1)).thenReturn(List.of(entity1, entity2));
+        when(mockRepository.findByUserId("1")).thenReturn(List.of(entity1, entity2));
 
-        List<ShopItem> result = cart.getCart(1);
+        List<ShopItem> result = cart.getCart("1");
 
         assertThat(result).hasSize(2);
         assertThat(result.get(0).getItem().getName()).isEqualTo("Item1");
@@ -57,15 +57,15 @@ public class CartTest {
     @Test
     void testAddToCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 2));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 2));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 1);
 
-        cart.addToCart(1, shopItem);
+        cart.addToCart("1", shopItem);
 
-        verify(mockRepository).save(argThat(entity -> entity.getUserId() == 1));
+        verify(mockRepository).save(argThat(entity -> entity.getUserId().equals("1")));
         verify(mockRepository).save(argThat(entity -> entity.getItemId() == 10));
         verify(mockRepository).save(argThat(entity -> entity.getQuantity() == 3));
     }
@@ -73,15 +73,15 @@ public class CartTest {
     @Test
     void testAddMultipleToCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 2));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 2));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 6);
 
-        cart.addToCart(1, shopItem);
+        cart.addToCart("1", shopItem);
 
-        verify(mockRepository).save(argThat(entity -> entity.getUserId() == 1));
+        verify(mockRepository).save(argThat(entity -> entity.getUserId().equals("1")));
         verify(mockRepository).save(argThat(entity -> entity.getItemId() == 10));
         verify(mockRepository).save(argThat(entity -> entity.getQuantity() == 8));
     }
@@ -90,11 +90,11 @@ public class CartTest {
     void testAddToCartNotPresent() {
         Item item = new Item(10, "Item1", 20.0);
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.empty());
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.empty());
 
         ShopItem shopItem = new ShopItem(item, 22, 1);
 
-        cart.addToCart(1, shopItem);
+        cart.addToCart("1", shopItem);
 
         verify(mockRepository, times(1)).save(argThat(entity -> entity.getItemName().equals("Item1")));
     }
@@ -102,15 +102,15 @@ public class CartTest {
     @Test
     void testRemoveFromCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 2));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 2));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 1);
 
-        cart.removeFromCart(1, shopItem);
+        cart.removeFromCart("1", shopItem);
 
-        verify(mockRepository).save(argThat(entity -> entity.getUserId() == 1));
+        verify(mockRepository).save(argThat(entity -> entity.getUserId().equals("1")));
         verify(mockRepository).save(argThat(entity -> entity.getItemId() == 10));
         verify(mockRepository).save(argThat(entity -> entity.getQuantity() == 1));
     }
@@ -118,15 +118,15 @@ public class CartTest {
     @Test
     void testRemoveMultipleFromCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 6));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 6));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 3);
 
-        cart.removeFromCart(1, shopItem);
+        cart.removeFromCart("1", shopItem);
 
-        verify(mockRepository).save(argThat(entity -> entity.getUserId() == 1));
+        verify(mockRepository).save(argThat(entity -> entity.getUserId().equals("1")));
         verify(mockRepository).save(argThat(entity -> entity.getItemId() == 10));
         verify(mockRepository).save(argThat(entity -> entity.getQuantity() == 3));
     }
@@ -134,13 +134,13 @@ public class CartTest {
     @Test
     void testRemoveTooMuchFromCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 6));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 6));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 10);
 
-        cart.removeFromCart(1, shopItem);
+        cart.removeFromCart("1", shopItem);
 
 
         verify(mockRepository, never()).save(any());
@@ -149,13 +149,13 @@ public class CartTest {
     @Test
     void testRemoveExactAmountFromCart() {
         Item item = new Item(10, "Item1", 20.0);
-        CartItemEntity entity1 = new CartItemEntity(1, new ShopItem(item, 22, 6));
+        CartItemEntity entity1 = new CartItemEntity("1", new ShopItem(item, 22, 6));
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.of(entity1));
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.of(entity1));
 
         ShopItem shopItem = new ShopItem(item, 22, 6);
 
-        cart.removeFromCart(1, shopItem);
+        cart.removeFromCart("1", shopItem);
 
 
         verify(mockRepository, times(1)).delete(any());
@@ -165,19 +165,19 @@ public class CartTest {
     void testRemoveFromCartNotPresent() {
         Item item = new Item(10, "Item1", 20.0);
 
-        when(mockRepository.findByUserIdAndItemIdAndShopId(1, 10, 22)).thenReturn(Optional.empty());
+        when(mockRepository.findByUserIdAndItemIdAndShopId("1", 10, 22)).thenReturn(Optional.empty());
 
         ShopItem shopItem = new ShopItem(item, 22, 1);
 
-        cart.removeFromCart(1, shopItem);
+        cart.removeFromCart("1", shopItem);
 
         verify(mockRepository, never()).save(any());
     }
 
     @Test
     void testEmptyCart() {
-        cart.emptyCart(1);
+        cart.emptyCart("1");
 
-        verify(mockRepository, times(1)).deleteByUserId(1);
+        verify(mockRepository, times(1)).deleteByUserId("1");
     }
 }

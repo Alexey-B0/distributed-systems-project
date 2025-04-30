@@ -16,7 +16,7 @@ public class CartItemEntity {
     private Long id;
 
     @Column(nullable = false)
-    private int userId;
+    private String userId;
 
     
     @Column(nullable = false)
@@ -36,7 +36,7 @@ public class CartItemEntity {
     
     public CartItemEntity() {}
     
-    public CartItemEntity(int userId, ShopItem shopItem) {
+    public CartItemEntity(String userId, ShopItem shopItem) {
         this.userId = userId;
         this.itemId = shopItem.getItem().getId();
         this.itemName = shopItem.getItem().getName();
@@ -45,7 +45,7 @@ public class CartItemEntity {
         this.quantity = shopItem.getQuantity();
     }
 
-    public CartItemEntity(Long entityId, int userId, ShopItem shopItem) {
+    public CartItemEntity(Long entityId, String userId, ShopItem shopItem) {
         this.id = entityId;
         this.userId = userId;
         this.itemId = shopItem.getItem().getId();
@@ -59,7 +59,7 @@ public class CartItemEntity {
         return id;
     }
     
-    public int getUserId() {
+    public String getUserId() {
         return userId;
     }
     

@@ -33,9 +33,9 @@ public class CartControllerTest {
 
     @Test
     void testEmptyGetCart() {
-        when(cart.getCart(1)).thenReturn(new ArrayList<>());
+        when(cart.getCart("1")).thenReturn(new ArrayList<>());
 
-        ResponseEntity<List<ShopItem>> response = controller.getCart(1);
+        ResponseEntity<List<ShopItem>> response = controller.getCart("1");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -46,9 +46,9 @@ public class CartControllerTest {
     void testGetCart() {
         Item item = new Item(42, "Item1", 99.99);
         ShopItem shopItem = new ShopItem(item, 22, 20);
-        when(cart.getCart(1)).thenReturn(List.of(shopItem));
+        when(cart.getCart("1")).thenReturn(List.of(shopItem));
 
-        ResponseEntity<List<ShopItem>> response = controller.getCart(1);
+        ResponseEntity<List<ShopItem>> response = controller.getCart("1");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -62,9 +62,9 @@ public class CartControllerTest {
         ShopItem shopItem1 = new ShopItem(item1, 22, 20);
         Item item2 = new Item(44, "Item2", 49.99);
         ShopItem shopItem2 = new ShopItem(item2, 22, 10);
-        when(cart.getCart(1)).thenReturn(List.of(shopItem1, shopItem2));
+        when(cart.getCart("1")).thenReturn(List.of(shopItem1, shopItem2));
 
-        ResponseEntity<List<ShopItem>> response = controller.getCart(1);
+        ResponseEntity<List<ShopItem>> response = controller.getCart("1");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -77,9 +77,9 @@ public class CartControllerTest {
     void testAddToCart() {
         Item item = new Item(42, "Item1", 99.99);
         ShopItem shopItem = new ShopItem(item, 22, 20);
-        when(cart.addToCart(1, shopItem)).thenReturn(true);
+        when(cart.addToCart("1", shopItem)).thenReturn(true);
 
-        ResponseEntity<Void> response = controller.addToCart(1, shopItem);
+        ResponseEntity<Void> response = controller.addToCart("1", shopItem);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNull(response.getBody());
@@ -89,9 +89,9 @@ public class CartControllerTest {
     void testAddToInvalidCart() {
         Item item = new Item(42, "Item1", 99.99);
         ShopItem shopItem = new ShopItem(item, 22, 20);
-        when(cart.addToCart(1, shopItem)).thenReturn(false);
+        when(cart.addToCart("1", shopItem)).thenReturn(false);
 
-        ResponseEntity<Void> response = controller.addToCart(1, shopItem);
+        ResponseEntity<Void> response = controller.addToCart("1", shopItem);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNull(response.getBody());
@@ -101,9 +101,9 @@ public class CartControllerTest {
     void testRemoveFromCart() {
         Item item = new Item(42, "Item1", 99.99);
         ShopItem shopItem = new ShopItem(item, 22, 20);
-        when(cart.removeFromCart(1, shopItem)).thenReturn(true);
+        when(cart.removeFromCart("1", shopItem)).thenReturn(true);
 
-        ResponseEntity<Void> response = controller.removeFromCart(1, shopItem);
+        ResponseEntity<Void> response = controller.removeFromCart("1", shopItem);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNull(response.getBody());
@@ -113,9 +113,9 @@ public class CartControllerTest {
     void testRemoveFromInvalidCart() {
         Item item = new Item(42, "Item1", 99.99);
         ShopItem shopItem = new ShopItem(item, 22, 20);
-        when(cart.removeFromCart(1, shopItem)).thenReturn(false);
+        when(cart.removeFromCart("1", shopItem)).thenReturn(false);
 
-        ResponseEntity<Void> response = controller.removeFromCart(1, shopItem);
+        ResponseEntity<Void> response = controller.removeFromCart("1", shopItem);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNull(response.getBody());
@@ -123,9 +123,9 @@ public class CartControllerTest {
 
     @Test
     void testEmptyCart() {
-        when(cart.emptyCart(1)).thenReturn(true);
+        when(cart.emptyCart("1")).thenReturn(true);
 
-        ResponseEntity<Void> response = controller.emptyCart(1);
+        ResponseEntity<Void> response = controller.emptyCart("1");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNull(response.getBody());
@@ -133,9 +133,9 @@ public class CartControllerTest {
 
     @Test
     void testEmptyInvalidCart() {
-        when(cart.emptyCart(1)).thenReturn(false);
+        when(cart.emptyCart("1")).thenReturn(false);
 
-        ResponseEntity<Void> response = controller.emptyCart(1);
+        ResponseEntity<Void> response = controller.emptyCart("1");
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertNull(response.getBody());
