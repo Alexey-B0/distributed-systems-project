@@ -1,7 +1,7 @@
-import {SyntheticEvent, useState} from 'react';
-import {Box, Button, Link, TextField, Typography} from '@mui/material';
-import {useAuth} from '../hooks/useAuth';
-import {BrokerError} from '../errors/BrokerError';
+import { SyntheticEvent, useState } from 'react';
+import { TextField, Button, Typography, Link, Box } from '@mui/material';
+import { useAuth } from '../hooks/useAuth';
+import { BrokerError } from '../errors/BrokerError';
 
 const LoginForm = ({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) => {
   const [username, setUsername] = useState('');

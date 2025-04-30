@@ -1,4 +1,4 @@
-import {List, ListItem, ListItemText} from '@mui/material';
+import { List, ListItem, ListItemText } from '@mui/material';
 import ShopItem from '../interfaces/ShopItem';
 import CartItem from './CartItem';
 

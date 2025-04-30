@@ -2,8 +2,8 @@ import API from './api';
 import Link from '../interfaces/Link';
 import ShopItem from '../interfaces/ShopItem';
 import User from '../interfaces/User';
-import {BrokerError} from '../errors/BrokerError';
-import {parseAxiosError} from '../errors/parseAxiosError';
+import { BrokerError } from '../errors/BrokerError';
+import { parseAxiosError } from '../errors/parseAxiosError';
 
 interface RootResource {
   _links: {
@@ -145,6 +145,94 @@ class BrokerService {
       return await this.followLink(verifyUserLink, 'post', user);
     } catch (error) {
       throw parseAxiosError(error, 'verifuUser');
+    }
+  }
+
+  public async addToCart(item: ShopItem, user: User) {
+    try {
+      const root = await this.fetchRoot();
+      const addToCartLink = root?._links['addToCart'];
+
+      if (!addToCartLink) {
+        throw new BrokerError(
+          'Add to cart link not found',
+          undefined,
+          'fetchRoot'
+        );
+      }
+      const urlWithUserId = addToCartLink.href.replace(
+        '{userId}',
+        user.username
+      );
+      await API.post(urlWithUserId, item);
+    } catch (error) {
+      throw parseAxiosError(error, 'addToCart');
+    }
+  }
+
+  public async removeFromCart(item: ShopItem, user: User) {
+    try {
+      const root = await this.fetchRoot();
+      const removeFromCartLink = root?._links['removeFromCart'];
+
+      if (!removeFromCartLink) {
+        throw new BrokerError(
+          'Remove from cart link not found',
+          undefined,
+          'fetchRoot'
+        );
+      }
+      const urlWithUserId = removeFromCartLink.href.replace(
+        '{userId}',
+        user.username
+      );
+
+      await API.put(urlWithUserId, item);
+    } catch (error) {
+      throw parseAxiosError(error, 'removeFromCart');
+    }
+  }
+
+  public async getCart(user: User) {
+    try {
+      const root = await this.fetchRoot();
+      const getCartLink = root?._links['getCart'];
+
+      if (!getCartLink) {
+        throw new BrokerError(
+          'Get cart link not found',
+          undefined,
+          'fetchRoot'
+        );
+      }
+
+      const urlWithUserId = getCartLink.href.replace('{userId}', user.username);
+      const response = await API.get(urlWithUserId);
+      return response.data._embedded.shopItemList as ShopItem[];
+    } catch (error) {
+      throw parseAxiosError(error, 'getCart');
+    }
+  }
+
+  public async emptyCart(user: User) {
+    try {
+      const root = await this.fetchRoot();
+      const emptyCartLink = root?._links['emptyCart'];
+
+      if (!emptyCartLink) {
+        throw new BrokerError(
+          'Empty cart link not found',
+          undefined,
+          'fetchRoot'
+        );
+      }
+      const urlWithUserId = emptyCartLink.href.replace(
+        '{userId}',
+        user.username
+      );
+      await API.delete(urlWithUserId);
+    } catch (error) {
+      throw parseAxiosError(error, 'emptyCart');
     }
   }
 }

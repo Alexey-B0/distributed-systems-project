@@ -1,4 +1,11 @@
-import {Button, Grid, IconButton, List, ListItem, ListItemText,} from '@mui/material';
+import {
+  Button,
+  Grid,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+} from '@mui/material';
 import RemoveIcon from '@mui/icons-material/Remove';
 import AddIcon from '@mui/icons-material/Add';
 import ShopItem from '../interfaces/ShopItem';

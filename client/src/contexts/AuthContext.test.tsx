@@ -1,6 +1,6 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {AuthProvider} from './AuthContext';
-import {useAuth} from '../hooks/useAuth';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { AuthProvider } from './AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import BrokerService from '../api/BrokerService';
 
 jest.mock('../api/BrokerService');

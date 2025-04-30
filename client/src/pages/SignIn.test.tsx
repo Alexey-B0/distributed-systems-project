@@ -1,5 +1,5 @@
-import {fireEvent, render, screen} from '@testing-library/react';
-import {MemoryRouter} from 'react-router-dom';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import SignIn from './SignIn';
 
 jest.mock('../hooks/useCart', () => ({

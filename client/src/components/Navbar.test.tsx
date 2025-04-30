@@ -1,9 +1,10 @@
 import React from 'react';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Navbar} from '../components/Navbar';
-import {BrowserRouter, useNavigate} from 'react-router-dom';
-import {useCart} from '../hooks/useCart';
-import {useAuth} from '../hooks/useAuth';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { Navbar } from '../components/Navbar';
+import { BrowserRouter } from 'react-router-dom';
+import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 jest.mock('../hooks/useCart');
 jest.mock('../hooks/useAuth');
@@ -50,7 +51,10 @@ describe('Navbar', () => {
 
   it('calls logout when logout button is clicked', () => {
     const mockLogout = jest.fn();
-    (useCart as jest.Mock).mockReturnValue({ items: new Map() });
+    (useCart as jest.Mock).mockReturnValue({
+      items: new Map(),
+      clearCart: jest.fn(),
+    });
     (useAuth as jest.Mock).mockReturnValue({
       user: { username: 'johndoe' },
       logout: mockLogout,

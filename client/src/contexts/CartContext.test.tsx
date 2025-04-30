@@ -1,6 +1,9 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {useCart} from '../hooks/useCart';
-import {CartProvider} from './CartContext';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { useCart } from '../hooks/useCart';
+import { CartProvider } from './CartContext';
+import { AuthProvider } from './AuthContext';
+
+jest.mock('../api/BrokerService');
 
 const Capture = () => {
   const {
@@ -47,7 +50,13 @@ const Capture = () => {
       >
         Remove Foo from Cart
       </button>
-      <button onClick={clearCart}>Clear Cart</button>
+      <button
+        onClick={() => {
+          clearCart();
+        }}
+      >
+        Clear Cart
+      </button>
       <button
         onClick={() =>
           decrementProduct({
@@ -79,9 +88,11 @@ const Capture = () => {
 describe('useCart + CartProvider', () => {
   it('add/remove/clear behave correctly', async () => {
     render(
-      <CartProvider>
-        <Capture />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Capture />
+        </CartProvider>
+      </AuthProvider>
     );
 
     expect(screen.getByTestId('cart-items-count')).toHaveTextContent('0');
@@ -113,9 +124,11 @@ describe('useCart + CartProvider', () => {
 
   it('handles decrementing and incrementing quantity correctly', async () => {
     render(
-      <CartProvider>
-        <Capture />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Capture />
+        </CartProvider>
+      </AuthProvider>
     );
 
     fireEvent.click(screen.getByText('Add Foo to Cart'));

@@ -1,10 +1,10 @@
-import {render, screen, waitFor} from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import AllProducts from './AllProducts';
 import BrokerService from '../api/BrokerService';
-import {CartProvider} from '../contexts/CartContext';
-import {AuthProvider} from '../contexts/AuthContext';
-import {BrowserRouter} from 'react-router-dom';
-import {BrokerError} from '../errors/BrokerError';
+import { CartProvider } from '../contexts/CartContext';
+import { AuthProvider } from '../contexts/AuthContext';
+import { BrowserRouter } from 'react-router-dom';
+import { BrokerError } from '../errors/BrokerError';
 
 jest.mock('../api/BrokerService');
 

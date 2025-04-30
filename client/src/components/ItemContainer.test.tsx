@@ -1,10 +1,11 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ItemContainer from './ItemContainer';
 import BrokerService from '../api/BrokerService';
-import {CartProvider} from '../contexts/CartContext';
+import { CartProvider } from '../contexts/CartContext';
 import ShopItem from '../interfaces/ShopItem';
 import Item from '../interfaces/Item';
-import {useCart} from '../hooks/useCart';
+import { useCart } from '../hooks/useCart';
+import { AuthProvider } from '../contexts/AuthContext';
 
 jest.mock('../hooks/useCart');
 const mockAddToCart = jest.fn();
@@ -39,14 +40,16 @@ const setup = (expanded = false) => {
   const handleChange = jest.fn(() => jest.fn());
 
   return render(
-    <CartProvider>
-      <ItemContainer
-        shopItem={mockShopItem}
-        id={1}
-        expanded={expanded ? 1 : false}
-        handleChange={handleChange}
-      />
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <ItemContainer
+          shopItem={mockShopItem}
+          id={1}
+          expanded={expanded ? 1 : false}
+          handleChange={handleChange}
+        />
+      </CartProvider>
+    </AuthProvider>
   );
 };
 
@@ -111,14 +114,16 @@ describe('ItemContainer', () => {
 
   it('handles undefined shopItem', () => {
     render(
-      <CartProvider>
-        <ItemContainer
-          shopItem={undefined}
-          id={1}
-          expanded={false}
-          handleChange={() => () => {}}
-        />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <ItemContainer
+            shopItem={undefined}
+            id={1}
+            expanded={false}
+            handleChange={() => () => {}}
+          />
+        </CartProvider>
+      </AuthProvider>
     );
 
     expect(screen.getByText('Cannot read item')).toBeInTheDocument();

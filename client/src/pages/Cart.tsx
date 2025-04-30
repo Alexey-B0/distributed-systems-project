@@ -1,11 +1,11 @@
-import {Box, Button, CircularProgress, Grid, Typography} from '@mui/material';
+import { Box, Typography, Button, Grid, CircularProgress } from '@mui/material';
 import BrokerService from '../api/BrokerService';
-import {useCart} from '../hooks/useCart';
-import {Navbar} from '../components/Navbar';
-import {useAuth} from '../hooks/useAuth';
-import {useNavigate} from 'react-router-dom';
-import {useState} from 'react';
-import {BrokerError} from '../errors/BrokerError';
+import { useCart } from '../hooks/useCart';
+import { Navbar } from '../components/Navbar';
+import { useAuth } from '../hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { BrokerError } from '../errors/BrokerError';
 import CartItemGroup from '../components/CartItemGroup';
 
 const Cart = () => {
@@ -96,7 +96,9 @@ const Cart = () => {
               <Grid>
                 <Button
                   variant="outlined"
-                  onClick={clearCart}
+                  onClick={() => {
+                    clearCart();
+                  }}
                   disabled={isLoading}
                 >
                   Clear Cart

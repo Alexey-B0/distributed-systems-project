@@ -1,7 +1,7 @@
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import SignupForm from './SignUpForm';
-import {useAuth} from '../hooks/useAuth';
-import {BrokerError} from '../errors/BrokerError';
+import { useAuth } from '../hooks/useAuth';
+import { BrokerError } from '../errors/BrokerError';
 
 jest.mock('../hooks/useAuth');
 

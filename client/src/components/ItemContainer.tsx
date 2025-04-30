@@ -1,20 +1,20 @@
 import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Button,
-    CircularProgress,
-    Grid,
-    List,
-    ListItem,
-    ListItemText,
-    Typography,
+  Grid,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Typography,
+  CircularProgress,
+  List,
+  ListItem,
+  ListItemText,
+  Button,
 } from '@mui/material';
 import ShopItem from '../interfaces/ShopItem';
-import {ExpandMore} from '@mui/icons-material';
-import {SyntheticEvent, useEffect, useState} from 'react';
+import { ExpandMore } from '@mui/icons-material';
+import { SyntheticEvent, useEffect, useState } from 'react';
 import BrokerService from '../api/BrokerService';
-import {useCart} from '../hooks/useCart';
+import { useCart } from '../hooks/useCart';
 
 const ItemContainer = ({
   shopItem,
