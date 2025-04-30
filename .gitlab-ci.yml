@@ -1,0 +1,35 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG'
+
+stages:
+  - build
+  - test
+
+job1:
+  stage: build
+  image: maven:3.9.4-eclipse-temurin-21
+  script:
+    - mvn compile install -pl core
+
+job2:
+  stage: build
+  image: maven:3.9.4-eclipse-temurin-21
+  script:
+    - mvn compile
+
+job3:
+  stage: test
+  image: maven:3.9.4-eclipse-temurin-21
+  script:
+    - mvn test
+
+job4:
+  stage: test
+  image: node:20
+  script:
+    - cd client
+    - npm install
+    - npm test
