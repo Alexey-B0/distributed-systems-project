@@ -61,6 +61,14 @@ services:
     depends_on:
       - eureka
 
+  shop2:
+    build: ./shop2
+    container_name: shop2
+    ports:
+      - "8082:8082"
+    depends_on:
+      - eureka
+
 volumes:
   postgres_data:
   postgres_main_data:

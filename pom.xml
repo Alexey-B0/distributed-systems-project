@@ -10,6 +10,7 @@
         <module>core</module>
         <module>broker</module>
         <module>shop1</module>
+        <module>shop2</module>
         <module>userService</module>
         <module>eureka</module>
     </modules>
