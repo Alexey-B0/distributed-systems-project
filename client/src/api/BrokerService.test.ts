@@ -29,7 +29,7 @@ const mockUser: User = {
 
 const mockRoot = {
   _links: {
-    browseItems: { href: '/items' },
+    getAll: { href: '/items' },
     purchase: { href: '/purchase' },
     getItem: { href: '/items/{itemId}' },
     addUser: { href: '/users' },

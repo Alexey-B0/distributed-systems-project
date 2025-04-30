@@ -1,16 +1,13 @@
 package service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-import org.springframework.stereotype.Service;
-
 import jakarta.annotation.PostConstruct;
+import org.springframework.stereotype.Service;
 import service.core.Item;
 import service.core.ShopItem;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class Shop {
@@ -18,7 +15,7 @@ public class Shop {
     private final ShopItemRepository shopItemRepository;
 
     private List<ShopItem> reservationList = new ArrayList<>();
-    private int shopID = 22;
+    private int shopID = 1;
 
     public Shop(ShopItemRepository shopItemRepository) {
         this.shopItemRepository = shopItemRepository;
@@ -28,7 +25,7 @@ public class Shop {
     public void init() {
         shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(1, "Luke's Lightweight Laptops", 300), shopID, 50)));
         shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(2, "Fionns's Fabulous Flannels", 60), shopID, 350)));
-        shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(3, "Alexey's Articulated Animalistic Aardvark", 15), 22, 1000)));
+        shopItemRepository.save(new ShopItemEntity(new ShopItem(new Item(3, "Alexey's Articulated Animalistic Aardvark", 15), shopID, 1000)));
     }
 
     public List<ShopItem> getAll() {
@@ -51,6 +48,17 @@ public class Shop {
             entity.getShopID(), entity.getQuantity());
         }
         return null;
+    }
+
+    public List<ShopItem> getItems(int itemID) {
+        List<ShopItemEntity> entityOptional = shopItemRepository.findAllByItemID(itemID);
+
+        return entityOptional.stream()
+                .map(entity -> new ShopItem(
+                        new Item(entity.getItemID(), entity.getItemName(), entity.getItemPrice()),
+                        entity.getShopID(),
+                        entity.getQuantity()))
+                .toList();
     }
 
     public ShopItem purchaseItem(ShopItem itemToPurchase) {

@@ -6,14 +6,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import service.Shop;
+import service.controllers.Shop1Controller;
 import service.core.Item;
 import service.core.ShopItem;
-import service.controllers.Shop1Controller;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class Shop1ControllerTest {
@@ -98,9 +98,9 @@ class Shop1ControllerTest {
 
         when(shop1.reserveItem(input)).thenReturn(true);
 
-        ResponseEntity<Void> resp = controller.reserveItem(input);
+        ResponseEntity<Boolean> resp = controller.reserveItem(input);
 
-        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        assertEquals(true, resp.getBody());
     }
 
     @Test
@@ -110,9 +110,9 @@ class Shop1ControllerTest {
 
         when(shop1.reserveItem(input)).thenReturn(false);
 
-        ResponseEntity<Void> resp = controller.reserveItem(input);
+        ResponseEntity<Boolean> resp = controller.reserveItem(input);
 
-        assertEquals(HttpStatus.BAD_REQUEST, resp.getStatusCode());
+        assertEquals(false, resp.getBody());
     }
 
     @Test

@@ -22,6 +22,7 @@ const AllProducts = () => {
         setShopItems(response);
       } catch (error) {
         if (error instanceof BrokerError) {
+            alert(`Error: ${error.message}`);
           alert('A network error has occurred, please check your connection');
         }
       }

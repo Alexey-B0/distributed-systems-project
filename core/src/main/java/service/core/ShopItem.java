@@ -39,6 +39,17 @@ public class ShopItem {
         return "ShopItem{item=" + item + ", shopId=" + shopId + ", quantity=" + quantity + "}";
     }
 
+    public void setItem(Item item) {
+        this.item = item;
+    }
+
+    public void setShopId(int shopId) {
+        this.shopId = shopId;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 
     public ShopItem() {}
 }
