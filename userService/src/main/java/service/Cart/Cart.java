@@ -1,11 +1,12 @@
 package service.Cart;
 
-import org.springframework.stereotype.Service;
-import service.core.Item;
-import service.core.ShopItem;
-
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import service.core.Item;
+import service.core.ShopItem;
 
 @Service
 public class Cart {
@@ -16,7 +17,7 @@ public class Cart {
         this.cartItemRepository = cartItemRepository;
     }
 
-    public List<ShopItem>  getCart(int userId) {
+    public List<ShopItem> getCart(String userId) {
         List<CartItemEntity> userCartItemEntities = cartItemRepository.findByUserId(userId);
 
         List<ShopItem> userShopItems = userCartItemEntities.stream().map(
@@ -32,7 +33,7 @@ public class Cart {
         return userShopItems;
     }
     
-    public boolean addToCart(int userId, ShopItem shopItem) {
+    public boolean addToCart(String userId, ShopItem shopItem) {
         Optional<CartItemEntity> entityOptional = cartItemRepository.
         findByUserIdAndItemIdAndShopId(userId, shopItem.getItem().getId(), shopItem.getShopId());
 
@@ -47,7 +48,7 @@ public class Cart {
         return true;
     }
 
-    public boolean removeFromCart(int userId, ShopItem shopItem) {
+    public boolean removeFromCart(String userId, ShopItem shopItem) {
         Optional<CartItemEntity> entityOptional = cartItemRepository.
         findByUserIdAndItemIdAndShopId(userId, shopItem.getItem().getId(), shopItem.getShopId());
 
@@ -65,12 +66,12 @@ public class Cart {
         return false;
     }
 
-    public boolean emptyCart(int userId) {
+    public boolean emptyCart(String userId) {
         cartItemRepository.deleteByUserId(userId);
         return true;
     }
 
-    private void updateEntity(int userId, CartItemEntity cartItemEntity, int quantity) {
+    private void updateEntity(String userId, CartItemEntity cartItemEntity, int quantity) {
         CartItemEntity newEntity = new CartItemEntity(
             cartItemEntity.getId(),
             userId, 
