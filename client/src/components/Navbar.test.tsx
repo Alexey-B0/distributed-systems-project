@@ -32,7 +32,7 @@ describe('Navbar', () => {
     renderWithRouter(<Navbar />);
 
     expect(screen.getByText(/home/i)).toBeInTheDocument();
-    expect(screen.getByText(/page 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/products/i)).toBeInTheDocument();
     expect(screen.getByText(/sign in/i)).toBeInTheDocument();
   });
 
