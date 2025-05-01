@@ -26,8 +26,8 @@ const SignupForm = ({ onSwitchToLogin }: { onSwitchToLogin: () => void }) => {
       setConfirmPassword('');
     } catch (error) {
       if (error instanceof BrokerError) {
-        if (error.statusCode === 404) {
-          setError(error.message);
+        if (error.statusCode === 409) {
+          setError('User already exists');
         } else {
           alert(error.message);
         }

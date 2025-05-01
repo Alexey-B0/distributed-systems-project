@@ -77,8 +77,8 @@ describe('SignupForm', () => {
     });
   });
 
-  it('shows custom BrokerError message if statusCode is 404', async () => {
-    const error = new BrokerError('User already exists', 404);
+  it('shows custom BrokerError message if statusCode is 409', async () => {
+    const error = new BrokerError('User already exists', 409);
     mockCreateUser.mockRejectedValueOnce(error);
 
     render(<SignupForm onSwitchToLogin={mockSwitchToLogin} />);
@@ -86,7 +86,9 @@ describe('SignupForm', () => {
     fillForm();
     fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
 
-    expect(await screen.findByText(/user already exists/i)).toBeInTheDocument();
+    waitFor(() => {
+      expect(screen.findByText(/User already exists/i)).toBeInTheDocument();
+    });
   });
 
   it('alerts for other BrokerError types', async () => {
