@@ -31,7 +31,7 @@ The project is fully dockerised. To run the project run the following within the
 
 `docker compose up --build`
 
-This will start the docker compose, initialising all services. Ensure ~30s are allowed for full service start and service discovery to take place.
+This will start the docker compose, initialising all services. Ensure full Eureka service discovery is completed before attempting to use the frontend.
 
 After successful startup, the frontend page can be reached by going to
 
