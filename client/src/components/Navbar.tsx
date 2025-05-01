@@ -66,8 +66,8 @@ export const Navbar = () => {
           <Button component={Link} to="/" color="inherit">
             Home
           </Button>
-          <Button component={Link} to="/page1" color="inherit">
-            Page 1
+          <Button component={Link} to="/products" color="inherit">
+            Products
           </Button>
           <Button component={Link} to="/signin" color="inherit">
             Sign In

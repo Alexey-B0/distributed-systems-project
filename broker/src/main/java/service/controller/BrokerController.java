@@ -290,24 +290,28 @@ public class BrokerController {
         Map<Integer, String> SHOP_SERVICES = getShopServices();
 
         for (Map.Entry<Integer, String> entry : SHOP_SERVICES.entrySet()) {
-            String url = entry.getValue() + "/getItems/" + itemId;
+            try {
+                String url = entry.getValue() + "/getItems/" + itemId;
 
-            ResponseEntity<List<ShopItem>> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    null,
-                    new ParameterizedTypeReference<>() {
+                ResponseEntity<List<ShopItem>> response = restTemplate.exchange(
+                        url,
+                        HttpMethod.GET,
+                        null,
+                        new ParameterizedTypeReference<>() {
+                        }
+                );
+                List<ShopItem> items = response.getBody();
+    
+                for (ShopItem item : items) {
+                    if (item.getItem().getId() == itemId) {
+                        EntityModel<ShopItem> model = EntityModel.of(item,
+                                Link.of(SELF_URL + "/get/" + itemId).withSelfRel(),
+                                Link.of(SELF_URL + "/purchase").withRel("purchase"));
+                        shopItemModels.add(model);
                     }
-            );
-            List<ShopItem> items = response.getBody();
-
-            for (ShopItem item : items) {
-                if (item.getItem().getId() == itemId) {
-                    EntityModel<ShopItem> model = EntityModel.of(item,
-                            Link.of(SELF_URL + "/get/" + itemId).withSelfRel(),
-                            Link.of(SELF_URL + "/purchase").withRel("purchase"));
-                    shopItemModels.add(model);
                 }
+            } catch (Exception e) {
+                System.out.println("No such item sold at this shop! itemId: " + itemId + " shopId: " + entry.getKey());
             }
         }
 
