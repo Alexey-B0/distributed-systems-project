@@ -16,3 +16,6 @@ Alternitavely, have node installed and run `bash ./run_client.sh` to execute com
 There is also a functionality to test code coverage. Simply run `npm run test:coverage`, then, go to client->coverage->Icov-report->index.html
 
 Run this html file locally (like live server in vscode) and navigate the site to view codebase coverage
+
+
+![GIF Description](../fun_times.gif)
