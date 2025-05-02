@@ -39,10 +39,8 @@ After successful startup, the frontend page can be reached by going to
 
 ## Report Link
 
-[Temo Link](https://gitlab.com/ucd-cs-rem/comp30220-2025/rest-to-kill)
+[Report Link](./FinalReport.pdf)
 
 ## Video Link
 
-[Temp Link](./COMP30220.mp4)
-
-![GIF Description](./fun_times.gif)
+[Video Link](./COMP30220.mp4)
