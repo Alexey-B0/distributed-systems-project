@@ -43,6 +43,6 @@ After successful startup, the frontend page can be reached by going to
 
 ## Video Link
 
-[Temp Link](https://gitlab.com/ucd-cs-rem/comp30220-2025/rest-to-kill)
+[Temp Link](./COMP30220.mp4)
 
 ![GIF Description](./fun_times.gif)
